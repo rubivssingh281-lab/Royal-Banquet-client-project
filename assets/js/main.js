@@ -13,6 +13,17 @@
  */
 
 (function () {
+    // ─── DEFENSIVE SECURITY & HTML SANITIZATION ───────
+    function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     // ─── DEVICE & ACCESSIBILITY CHECKS ───────────────
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouchOrMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 1024);
@@ -384,9 +395,9 @@
                     const cardEl = document.createElement('div');
                     cardEl.className = 'carousel-mobile-card';
                     cardEl.innerHTML = `
-                        <div class="testimonial-stars">${data.stars}</div>
-                        <p>${data.text}</p>
-                        <span class="testimonial-author">${data.author}</span>
+                        <div class="testimonial-stars">${escapeHTML(data.stars)}</div>
+                        <p>${escapeHTML(data.text)}</p>
+                        <span class="testimonial-author">${escapeHTML(data.author)}</span>
                     `;
                     track.appendChild(cardEl);
                 });
@@ -405,9 +416,9 @@
                     const cardEl = document.createElement('div');
                     cardEl.className = 'carousel-3d-card';
                     cardEl.innerHTML = `
-                        <div class="testimonial-stars">${data.stars}</div>
-                        <p>${data.text}</p>
-                        <span class="testimonial-author">${data.author}</span>
+                        <div class="testimonial-stars">${escapeHTML(data.stars)}</div>
+                        <p>${escapeHTML(data.text)}</p>
+                        <span class="testimonial-author">${escapeHTML(data.author)}</span>
                     `;
                     
                     const angle = index * angleIncrement;
@@ -484,8 +495,8 @@
                     feedback.style.border = '1px solid var(--gold)';
                     feedback.style.color = 'var(--ink-charcoal)';
                     feedback.innerHTML = `
-                        <strong>✦ Inquiry Confirmed (Ref #${data.id})</strong><br>
-                        Thank you, ${data.full_name}! Our family concierge has received your details for <em>${data.celebration_type}</em> on <strong>${data.preferred_date}</strong> and will connect with you within 2 business hours.
+                        <strong>✦ Inquiry Confirmed (Ref #${escapeHTML(data.id)})</strong><br>
+                        Thank you, ${escapeHTML(data.full_name)}! Our family concierge has received your details for <em>${escapeHTML(data.celebration_type)}</em> on <strong>${escapeHTML(data.preferred_date)}</strong> and will connect with you within 2 business hours.
                     `;
                 }
 
