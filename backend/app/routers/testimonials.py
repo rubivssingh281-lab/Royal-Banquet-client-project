@@ -27,11 +27,11 @@ async def get_testimonials(db: AsyncSession = Depends(get_db)):
 async def submit_testimonial(payload: TestimonialCreateDTO, db: AsyncSession = Depends(get_db)):
     """Allows celebration guests to submit feedback and love letters."""
     testimonial = Testimonial(
-        author_names=payload.author_names,
-        event_type=payload.event_type,
+        author_names=payload.author_names.strip(),
+        event_type=payload.event_type.strip(),
         rating=payload.rating,
-        review_text=payload.review_text,
-        is_approved=True  # Auto-approved or set to False for moderation
+        review_text=payload.review_text.strip(),
+        is_approved=False  # Requires admin moderation to prevent stored XSS and content defacement
     )
     db.add(testimonial)
     await db.commit()

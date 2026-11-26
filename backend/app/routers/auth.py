@@ -13,13 +13,19 @@ from backend.app.services.auth_service import (
     get_current_admin,
     verify_password,
 )
+from backend.app.services.rate_limiter import auth_rate_limiter
 
 settings = get_settings()
 
 router = APIRouter(prefix="/auth", tags=["Admin Concierge Authentication"])
 
 
-@router.post("/login", response_model=TokenResponseDTO, summary="Admin Login & Bearer Token Generation")
+@router.post(
+    "/login",
+    response_model=TokenResponseDTO,
+    dependencies=[Depends(auth_rate_limiter)],
+    summary="Admin Login & Bearer Token Generation"
+)
 async def login(payload: LoginRequestDTO, db: AsyncSession = Depends(get_db)):
     """Authenticates admin staff and issues signed JWT bearer token."""
     res = await db.execute(select(AdminUser).where(AdminUser.email == payload.username))

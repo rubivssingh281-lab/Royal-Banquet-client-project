@@ -13,6 +13,7 @@ from backend.app.schemas.contracts import (
 )
 from backend.app.services.auth_service import get_current_admin
 from backend.app.services.inquiry_service import InquiryService
+from backend.app.services.rate_limiter import inquiry_rate_limiter
 
 router = APIRouter(prefix="/inquiries", tags=["Inquiries & Consultation Requests"])
 
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/inquiries", tags=["Inquiries & Consultation Requests
     "",
     response_model=InquiryResponseDTO,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(inquiry_rate_limiter)],
     responses={400: {"model": ProblemDetail}},
     summary="Submit a Family Reservation Inquiry & Tour Request"
 )

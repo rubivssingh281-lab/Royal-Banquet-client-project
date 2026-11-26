@@ -53,13 +53,30 @@ app = FastAPI(
     openapi_url="/api/v1/openapi.json",
 )
 
-# ─── CORS CONFIGURATION ─────────────────────────────────────────────────────
+# ─── SECURITY HEADERS & CORS CONFIGURATION ─────────────────────────────────
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """
+    Applies zero-trust defensive HTTP security headers to all outbound responses.
+    Mitigates Clickjacking, MIME-sniffing, XSS, and unauthorized framing.
+    """
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if not settings.DEBUG:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"],
 )
 
 # ─── RFC 9457 PROBLEM DETAILS ERROR HANDLERS ────────────────────────────────
