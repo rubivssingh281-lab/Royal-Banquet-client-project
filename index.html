@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>The Royal Banquet Palace – Luxury Wedding & Multi-Generational Celebrations in Delhi</title>
@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Great+Vibes&family=Raleway:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Raleway:wght@400;500;600&display=swap"
         rel="stylesheet">
     
     <!-- FontAwesome Icons -->
@@ -54,6 +54,7 @@
     <link rel="stylesheet" href="assets/css/shimmer-sweep.css">
     <link rel="stylesheet" href="assets/css/signature-reveal.css">
     <link rel="stylesheet" href="assets/css/micro-interactions.css">
+    <link rel="stylesheet" href="assets/css/indian-heritage.css">
 </head>
 
 <body>
@@ -63,20 +64,42 @@
 
     <!-- Mobile Slide-out Menu -->
     <div class="mobile-overlay" id="mobileOverlay"></div>
-    <div class="mobile-menu" id="mobileMenu">
-        <div style="text-align:center;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(197,160,89,0.3);">
-            <img src="scraped_redesign_copy/www.theroyalbanquetpalace.com/wp-content/uploads/2025/03/cropped-The-Royal-Logo-192x192.jpg" alt="The Royal Banquet Palace" width="56" height="56" loading="lazy" decoding="async" style="height:56px;width:56px;border-radius:50%;border:1.5px solid var(--gold);margin-bottom:0.5rem;box-shadow:0 3px 10px rgba(197,160,89,0.25);">
-            <div style="font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.2rem;color:var(--ink-charcoal);letter-spacing:1px;">The Royal Banquet Palace</div>
+    <aside class="mobile-menu" id="mobileMenu" aria-label="Mobile Navigation">
+        <div class="mobile-menu-top">
+            <div class="mobile-menu-brand">
+                <img src="scraped_redesign_copy/www.theroyalbanquetpalace.com/wp-content/uploads/2025/03/cropped-The-Royal-Logo-192x192.jpg" alt="The Royal Banquet Palace" width="44" height="44" loading="lazy" decoding="async">
+                <div>
+                    <div class="mobile-menu-brand-title">The Royal Banquet</div>
+                    <span class="mobile-menu-brand-sub">Dwarka · New Delhi</span>
+                </div>
+            </div>
+            <button type="button" class="mobile-menu-close" id="mobileMenuClose" aria-label="Close navigation menu">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
-        <a href="#home">Home</a>
-        <a href="#ventures">Our Venues</a>
-        <a href="#family-experience">Family Experience</a>
-        <a href="#about">Our Story</a>
-        <a href="#services">Services</a>
-        <a href="#portfolio">Moments</a>
-        <a href="#testimonials">Love Letters</a>
-        <a href="#contact">Contact & Tours</a>
-    </div>
+
+        <nav class="mobile-menu-links">
+            <a href="#home" class="mobile-nav-link"><span>Home</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#ventures" class="mobile-nav-link"><span>Our Venues</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#ritual-journey" class="mobile-nav-link"><span>Wedding Rituals</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#family-experience" class="mobile-nav-link"><span>Family Hospitality</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#about" class="mobile-nav-link"><span>Our Heritage</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#services" class="mobile-nav-link"><span>Services</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#portfolio" class="mobile-nav-link"><span>Moments Gallery</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#testimonials" class="mobile-nav-link"><span>Love Letters</span><i class="fas fa-chevron-right"></i></a>
+            <a href="#contact" class="mobile-nav-link"><span>Contact &amp; Tours</span><i class="fas fa-chevron-right"></i></a>
+        </nav>
+
+        <div class="mobile-menu-footer">
+            <div class="mobile-menu-hours">
+                <strong>Private Walkthroughs &amp; Tastings</strong>
+                Daily 9:00 AM – 10:00 PM · Sector 23 &amp; Opp. Dwarkadham, Dwarka
+            </div>
+            <a href="#contact" class="btn btn-primary" style="width:100%;padding:0.85rem 1.2rem;">
+                <i class="far fa-calendar-check"></i> Book a Family Tour
+            </a>
+        </div>
+    </aside>
 
     <!-- Scroll to Top Button -->
     <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
@@ -99,9 +122,14 @@
             <li><a href="#testimonials">Love Letters</a></li>
             <li><a href="#contact" class="nav-cta">Plan Celebration</a></li>
         </ul>
-        <button class="hamburger" id="hamburger" aria-label="Menu">
-            <span></span><span></span><span></span>
-        </button>
+        <div class="nav-mobile-actions">
+            <a href="tel:+919773980016" class="nav-quick-call" aria-label="Call The Royal Banquet Palace">
+                <i class="fas fa-phone-alt"></i>
+            </a>
+            <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </nav>
 
     <!-- Hero Section (Wedding Dress White Editorial) -->
@@ -116,7 +144,14 @@
             
             <div class="romantic-divider">
                 <span class="divider-line"></span>
-                <span class="divider-icon">⚜</span>
+                <span class="divider-icon" aria-hidden="true">
+                    <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                        <path d="M18 3 C20 8, 22 12, 18 18 C14 12, 16 8, 18 3 Z"/>
+                        <path d="M18 18 C12 16, 8 12, 7 7 C11 9, 14 12, 18 18 Z"/>
+                        <path d="M18 18 C24 16, 28 12, 29 7 C25 9, 22 12, 18 18 Z"/>
+                        <path d="M6 19 H30" stroke-linecap="round"/>
+                    </svg>
+                </span>
                 <span class="divider-line"></span>
             </div>
             
@@ -125,16 +160,16 @@
             <!-- Family Trust Badges -->
             <div class="hero-badges">
                 <div class="hero-badge-pill">
-                    <i class="fas fa-dove"></i> Elder Comfort & 100% Step-Free Accessible
+                    <i class="fas fa-dove"></i> 100% Step-Free Elder Comfort
                 </div>
                 <div class="hero-badge-pill">
-                    <i class="fas fa-crown"></i> 2 Majestic Halls Up to 1,200 Guests
+                    <i class="fas fa-crown"></i> Up to 1,200 Guests
                 </div>
                 <div class="hero-badge-pill">
-                    <i class="fas fa-utensils"></i> Bespoke Family Heirloom Feasts
+                    <i class="fas fa-utensils"></i> Pure Veg &amp; Heirloom Feasts
                 </div>
                 <div class="hero-badge-pill">
-                    <i class="fas fa-star"></i> 4.9/5 by 5,000+ Happy Families
+                    <i class="fas fa-star"></i> 4.9/5 by 5,000+ Families
                 </div>
             </div>
 
@@ -149,6 +184,40 @@
         </div>
     </section>
 
+    <!-- Quick-Glance Venue USP Strip -->
+    <section class="usp-strip" aria-label="Venue Highlights">
+        <div class="usp-track">
+            <div class="usp-item">
+                <div class="usp-item-icon"><i class="fas fa-users"></i></div>
+                <div class="usp-item-text">
+                    <strong>100 – 1,200+ Guests</strong>
+                    <span>Intimate to Grand Baraat Scale</span>
+                </div>
+            </div>
+            <div class="usp-item">
+                <div class="usp-item-icon"><i class="fas fa-archway"></i></div>
+                <div class="usp-item-text">
+                    <strong>2 Palatial Ballrooms</strong>
+                    <span>Chandelier Wings &amp; Bridal Suites</span>
+                </div>
+            </div>
+            <div class="usp-item">
+                <div class="usp-item-icon"><i class="fas fa-wheelchair"></i></div>
+                <div class="usp-item-text">
+                    <strong>Elder-Friendly Access</strong>
+                    <span>Step-Free Ramps &amp; Elevators</span>
+                </div>
+            </div>
+            <div class="usp-item">
+                <div class="usp-item-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="usp-item-text">
+                    <strong>Dwarka, New Delhi</strong>
+                    <span>15 Mins from IGI Airport · Valet</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Venues Section (Ventures) -->
     <section class="section ventures-section" id="ventures">
         <div class="container">
@@ -157,15 +226,20 @@
                 <h2>Two Grand Venues Tailored for Your Family</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">✦</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M6 19 Q18 3 30 19"/>
+                            <circle cx="18" cy="11" r="2.2" fill="currentColor"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
                 <p class="section-intro">Whether planning an intimate pre-wedding celebration or a grand royal wedding reception, our palatial properties provide the perfect setting for all your loved ones.</p>
             </div>
 
-            <div class="ventures-grid">
+            <div class="ventures-grid" id="venturesTrack">
                 <!-- Venue 1: The Royal Palace -->
-                <div class="venture-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+                <div class="venture-card">
                     <div class="venture-card-img" style="background-image: url('scraped_redesign_copy/theroyalbanquetpalace.com/wp-content/uploads/2025/04/e29f013e-8e6a-47f5-a4ab-ba16c0f644cc.jpg');"></div>
                     <div class="venture-card-overlay">
                         <span class="venture-tag">Palatial Grandeur</span>
@@ -174,18 +248,18 @@
                             <span class="venture-pill"><i class="fas fa-users"></i> Up to 1,200 Guests</span>
                             <span class="venture-pill"><i class="fas fa-wind"></i> Central AC</span>
                             <span class="venture-pill"><i class="fas fa-car"></i> Valet Parking</span>
-                            <span class="venture-pill"><i class="fas fa-wheelchair"></i> Elevator & Ramps</span>
+                            <span class="venture-pill"><i class="fas fa-wheelchair"></i> Elevator &amp; Ramps</span>
                         </div>
                         <p>Designed for grand royal weddings, multi-generational gatherings, and magnificent receptions. Featuring soaring ceilings, majestic crystal chandeliers, and expansive dining wings.</p>
                         <div class="venture-link-row">
-                            <span class="venture-link">Inquire Availability <i class="fas fa-arrow-right"></i></span>
-                            <span style="font-size:0.8rem;color:var(--gold-light);">Pochanpur, Sec 23 Dwarka</span>
+                            <button type="button" class="venture-link" style="background:none;border:none;cursor:pointer;padding:0;" onclick="openVenueSheet('the-royal-palace')">View Space Specs <i class="fas fa-arrow-right"></i></button>
+                            <a href="#contact" style="font-size:0.78rem;color:var(--gold-light);text-decoration:none;">Pochanpur, Sec 23 Dwarka</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- Venue 2: The Royal Banquet -->
-                <div class="venture-card" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+                <div class="venture-card">
                     <div class="venture-card-img" style="background-image: url('scraped_redesign_copy/theroyalbanquetpalace.com/wp-content/uploads/2025/04/98127645-aded-4a3d-aa1b-85398ad2a5d6.jpg');"></div>
                     <div class="venture-card-overlay">
                         <span class="venture-tag">Intimate Elegance</span>
@@ -198,9 +272,45 @@
                         </div>
                         <p>A warm, welcoming venue tailor-made for Sangeet, Mehndi, Roka, milestone anniversaries, and intimate family vows. Intimate opulence where every guest feels like family.</p>
                         <div class="venture-link-row">
-                            <span class="venture-link">Inquire Availability <i class="fas fa-arrow-right"></i></span>
-                            <span style="font-size:0.8rem;color:var(--gold-light);">Opp. Dwarkadham, Dwarka</span>
+                            <button type="button" class="venture-link" style="background:none;border:none;cursor:pointer;padding:0;" onclick="openVenueSheet('the-royal-banquet')">View Space Specs <i class="fas fa-arrow-right"></i></button>
+                            <a href="#contact" style="font-size:0.78rem;color:var(--gold-light);text-decoration:none;">Opp. Dwarkadham, Dwarka</a>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mobile-carousel-dots" id="venturesDots" aria-hidden="true"></div>
+
+            <!-- Multi-Event Indian Celebration Flow -->
+            <div class="rituals-strip-wrap" id="ritual-journey">
+                <div class="rituals-strip-header">
+                    <h3>Designed for Every Sacred Indian Ritual</h3>
+                    <span class="rituals-swipe-hint">Swipe <i class="fas fa-arrow-right"></i></span>
+                </div>
+                <div class="rituals-track">
+                    <div class="ritual-pill-card">
+                        <span class="ritual-step-num">01 · Roka &amp; Tilak</span>
+                        <h4>Intimate Blessings</h4>
+                        <p>Warm velvet family lounges with soft acoustic backdrops for elders and close kin.</p>
+                    </div>
+                    <div class="ritual-pill-card">
+                        <span class="ritual-step-num">02 · Haldi &amp; Mehndi</span>
+                        <h4>Sunlit Courtyard Charm</h4>
+                        <p>Floral marigold &amp; jasmine palettes with relaxed seating and live chaat stations.</p>
+                    </div>
+                    <div class="ritual-pill-card">
+                        <span class="ritual-step-num">03 · Sangeet Night</span>
+                        <h4>Stage &amp; Sound</h4>
+                        <p>Concert-grade dance floor acoustics balanced with quiet tea alcoves for seniors.</p>
+                    </div>
+                    <div class="ritual-pill-card">
+                        <span class="ritual-step-num">04 · Baraat &amp; Pheras</span>
+                        <h4>Grand Welcoming</h4>
+                        <p>Valet arrival plaza, step-free mandap access, and serene sacred fire setups.</p>
+                    </div>
+                    <div class="ritual-pill-card">
+                        <span class="ritual-step-num">05 · Reception</span>
+                        <h4>Heirloom Banqueting</h4>
+                        <p>Chandelier dining wings serving pure vegetarian, Jain, and royal Awadhi spreads.</p>
                     </div>
                 </div>
             </div>
@@ -234,14 +344,20 @@
     </section>
 
     <!-- NEW SECTION: The Family Celebration Experience -->
-    <section class="family-features-section" id="family-experience">
+    <section class="family-features-section jaali-subtle-bg" id="family-experience">
         <div class="container">
             <div class="section-header">
                 <span class="section-subtitle">Heartfelt Hospitality</span>
                 <h2>Built for Family, Designed for Cherished Memories</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">❀</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M18 3 C20 8, 22 12, 18 18 C14 12, 16 8, 18 3 Z"/>
+                            <path d="M18 18 C12 16, 8 12, 7 7 C11 9, 14 12, 18 18 Z"/>
+                            <path d="M18 18 C24 16, 28 12, 29 7 C25 9, 22 12, 18 18 Z"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
                 <p class="section-intro">A wedding is far more than a single day — it is the joyful union of two lineages, histories, and generations. We have curated every touchpoint with your entire family in mind.</p>
@@ -291,7 +407,7 @@
     <section class="section about-section" id="about">
         <div class="container">
             <div class="about-grid">
-                <div class="about-image-wrap">
+                <div class="about-image-wrap jharokha-frame">
                     <img src="scraped_redesign_copy/theroyalbanquetpalace.com/wp-content/uploads/2025/04/313eb922-1013-42ad-ae35-ee51198a6646-1024x1024.jpg"
                         alt="The Royal Banquet Palace Luxurious Family Lounge & Hall"
                         width="600" height="600" loading="lazy" decoding="async">
@@ -301,7 +417,12 @@
                     <h2>Over 15 Years of Bringing Families Together</h2>
                     <div class="romantic-divider" style="justify-content:flex-start;">
                         <span class="divider-line"></span>
-                        <span class="divider-icon">⚜</span>
+                        <span class="divider-icon" aria-hidden="true">
+                            <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                                <path d="M6 19 Q18 3 30 19"/>
+                                <circle cx="18" cy="11" r="2.2" fill="currentColor"/>
+                            </svg>
+                        </span>
                         <span class="divider-line"></span>
                     </div>
                     <p>At <strong>The Royal Banquet Palace</strong>, our journey began with an enduring belief: life’s greatest blessings happen when families gather to celebrate love. Inspired by the timeless philosophy of <em>Atithi Devo Bhava</em>, we treat every celebration with the reverence of our own family milestone.</p>
@@ -349,52 +470,81 @@
                 <h2>Celebratory Services Tailored for Every Generation</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">✦</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M18 3 L23 11 L18 19 L13 11 Z"/>
+                            <path d="M6 11 H11 M25 11 H30" stroke-linecap="round"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
                 <p class="section-intro">End-to-end event stewardship designed so you and your loved ones can remain fully present in each precious moment.</p>
             </div>
+
+            <!-- Mobile Category Filter Tabs (Reduces Vertical Scroll Bloat) -->
+            <div class="services-mobile-tabs" id="servicesMobileTabs" role="tablist" aria-label="Filter services">
+                <button type="button" class="service-tab-btn active" onclick="filterServicesMobile('all', this)">All Offerings</button>
+                <button type="button" class="service-tab-btn" onclick="filterServicesMobile('ceremonies', this)">Ceremonies</button>
+                <button type="button" class="service-tab-btn" onclick="filterServicesMobile('culinary', this)">Cuisine &amp; Decor</button>
+                <button type="button" class="service-tab-btn" onclick="filterServicesMobile('hospitality', this)">Guest Care</button>
+            </div>
             
-            <div class="services-grid">
-                <div class="service-card">
+            <div class="services-grid" id="servicesGrid">
+                <div class="service-card" data-service-cat="ceremonies">
                     <span class="service-icon"><i class="fas fa-ring"></i></span>
-                    <h4>Grand Weddings & Receptions</h4>
-                    <p>Fairy-tale bridal entries, bespoke stage designs, and complete ceremony management in grand chandelier ballrooms.</p>
+                    <div>
+                        <h4>Grand Weddings &amp; Receptions</h4>
+                        <p>Fairy-tale bridal entries, bespoke stage designs, and complete ceremony management in grand chandelier ballrooms.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="ceremonies">
                     <span class="service-icon"><i class="fas fa-spa"></i></span>
-                    <h4>Pre-Wedding Ceremonies</h4>
-                    <p>Vibrant Mehndi, energetic Sangeet nights, and colorful floral Haldi setups designed with warmth and festive joy.</p>
+                    <div>
+                        <h4>Pre-Wedding Ceremonies</h4>
+                        <p>Vibrant Mehndi, energetic Sangeet nights, and colorful floral Haldi setups designed with warmth and festive joy.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="ceremonies">
                     <span class="service-icon"><i class="fas fa-glass-cheers"></i></span>
-                    <h4>Milestone Anniversaries</h4>
-                    <p>Honoring 25th, 40th, and 50th wedding jubilees where children and grandchildren gather to toast a lifetime of devotion.</p>
+                    <div>
+                        <h4>Milestone Anniversaries</h4>
+                        <p>Honoring 25th, 40th, and 50th wedding jubilees where children and grandchildren gather to toast a lifetime of devotion.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="culinary">
                     <span class="service-icon"><i class="fas fa-utensils"></i></span>
-                    <h4>Heirloom Multi-Cuisine Catering</h4>
-                    <p>Gourmet vegetarian and multi-course royal feasts prepared by master chefs, with live celebratory culinary stations.</p>
+                    <div>
+                        <h4>Heirloom Multi-Cuisine Catering</h4>
+                        <p>Gourmet vegetarian and multi-course royal feasts prepared by master chefs, with live celebratory culinary stations.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="culinary">
                     <span class="service-icon"><i class="fas fa-palette"></i></span>
-                    <h4>Custom Floral & Theme Decor</h4>
-                    <p>From pure bridal white jasmine canopies to opulent imperial gold mandaps, crafted by renowned floral artisans.</p>
+                    <div>
+                        <h4>Custom Floral &amp; Theme Decor</h4>
+                        <p>From pure bridal white jasmine canopies to opulent imperial gold mandaps, crafted by renowned floral artisans.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="hospitality">
                     <span class="service-icon"><i class="fas fa-music"></i></span>
-                    <h4>Acoustic Harmony & Entertainment</h4>
-                    <p>Carefully balanced sound systems ensuring energetic dance floors while preserving peaceful conversation for elders.</p>
+                    <div>
+                        <h4>Acoustic Harmony &amp; Entertainment</h4>
+                        <p>Carefully balanced sound systems ensuring energetic dance floors while preserving peaceful conversation for elders.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="hospitality">
                     <span class="service-icon"><i class="fas fa-concierge-bell"></i></span>
-                    <h4>Dedicated Family Concierge</h4>
-                    <p>A personal event director assigned to your family to orchestrate timings, greet VIP guests, and oversee every detail.</p>
+                    <div>
+                        <h4>Dedicated Family Concierge</h4>
+                        <p>A personal event director assigned to your family to orchestrate timings, greet VIP guests, and oversee every detail.</p>
+                    </div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" data-service-cat="culinary">
                     <span class="service-icon"><i class="fas fa-camera-retro"></i></span>
-                    <h4>Heirloom Portrait Backdrops</h4>
-                    <p>Palatial architectural backdrops and curated lighting creating perfect generational family portraits that last decades.</p>
+                    <div>
+                        <h4>Heirloom Portrait Backdrops</h4>
+                        <p>Palatial architectural backdrops and curated lighting creating perfect generational family portraits that last decades.</p>
+                    </div>
                 </div>
             </div>
 
@@ -427,10 +577,16 @@
                 <h2>Moments of Love Across Generations</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">📸</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M18 3 C20 8, 22 12, 18 18 C14 12, 16 8, 18 3 Z"/>
+                            <path d="M18 18 C12 16, 8 12, 7 7 C11 9, 14 12, 18 18 Z"/>
+                            <path d="M18 18 C24 16, 28 12, 29 7 C25 9, 22 12, 18 18 Z"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
-                <p class="section-intro">A glimpse into the heartfelt family memories, grand vows, and joyful feasts we have had the honor to host.</p>
+                <p class="section-intro">Tap any photograph to view full screen, or filter by ceremony style to explore our real Dwarka celebrations.</p>
             </div>
 
             <!-- Gallery Category Tabs -->
@@ -463,7 +619,12 @@
                 <h2>The Curators Behind Your Seamless Celebration</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">👑</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M6 19 Q18 3 30 19"/>
+                            <circle cx="18" cy="11" r="2.2" fill="currentColor"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
                 <p class="section-intro">Hospitality veterans who pour their devotion into ensuring your family feels honored, comfortable, and joyfully cared for.</p>
@@ -506,7 +667,13 @@
                 <h2>Love Letters From Families We Cherish</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">💌</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M18 3 C20 8, 22 12, 18 18 C14 12, 16 8, 18 3 Z"/>
+                            <path d="M18 18 C12 16, 8 12, 7 7 C11 9, 14 12, 18 18 Z"/>
+                            <path d="M18 18 C24 16, 28 12, 29 7 C25 9, 22 12, 18 18 Z"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
             </div>
@@ -539,17 +706,22 @@
     </section>
 
     <!-- White Silk & Champagne Call To Action -->
-    <section class="cta-section">
+    <section class="cta-section jaali-subtle-bg">
         <div class="container" style="position:relative;z-index:2;">
             <span class="section-subtitle" style="color:var(--gold);">Your Legacy Begins Here</span>
             <h2>Invite Your Family to Experience The Grandeur</h2>
             <div class="romantic-divider">
                 <span class="divider-line"></span>
-                <span class="divider-icon">🕊️</span>
+                <span class="divider-icon" aria-hidden="true">
+                    <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                        <path d="M18 3 L23 11 L18 19 L13 11 Z"/>
+                        <path d="M6 11 H11 M25 11 H30" stroke-linecap="round"/>
+                    </svg>
+                </span>
                 <span class="divider-line"></span>
             </div>
             <p>We invite you and your family to tour our grand ballrooms, stroll through our private preparation suites, and sample our bespoke celebration menus firsthand.</p>
-            <a href="#contact" class="btn btn-primary" style="font-size:0.85rem;padding:1rem 2.8rem;">
+            <a href="#contact" class="btn btn-primary" style="font-size:0.85rem;padding:1rem 2.4rem;">
                 <i class="far fa-calendar-alt"></i> Schedule a Private Family Walkthrough
             </a>
         </div>
@@ -559,11 +731,16 @@
     <section class="section blog-section" id="blog">
         <div class="container">
             <div class="section-header">
-                <span class="section-subtitle">Wedding Insights & Traditions</span>
+                <span class="section-subtitle">Wedding Insights &amp; Traditions</span>
                 <h2>Expert Guides for Modern Family Celebrations</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">📖</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M6 19 Q18 3 30 19"/>
+                            <circle cx="18" cy="11" r="2.2" fill="currentColor"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
             </div>
@@ -614,7 +791,13 @@
                 <h2>Request a Private Family Consultation</h2>
                 <div class="romantic-divider">
                     <span class="divider-line"></span>
-                    <span class="divider-icon">⚜</span>
+                    <span class="divider-icon" aria-hidden="true">
+                        <svg class="heritage-ornament-svg" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.3">
+                            <path d="M18 3 C20 8, 22 12, 18 18 C14 12, 16 8, 18 3 Z"/>
+                            <path d="M18 18 C12 16, 8 12, 7 7 C11 9, 14 12, 18 18 Z"/>
+                            <path d="M18 18 C24 16, 28 12, 29 7 C25 9, 22 12, 18 18 Z"/>
+                        </svg>
+                    </span>
                     <span class="divider-line"></span>
                 </div>
                 <p class="section-intro">Our senior wedding and hospitality directors are here to welcome your family, answer questions, and design a customized proposal for your celebration.</p>
@@ -624,10 +807,29 @@
                 <!-- Form -->
                 <div>
                     <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)">
-                        <h3>Reserve Your Date & Private Tour</h3>
-                        <p class="form-desc">Fill out your celebration details below and our family concierge will connect with you within 2 business hours.</p>
+                        <h3>Reserve Your Date &amp; Private Tour</h3>
+                        <p class="form-desc">Tap your celebration preferences below or fill in your details—our family concierge responds within 2 business hours.</p>
                         
-                        <div id="formFeedback" style="display:none;padding:1rem;margin-bottom:1.2rem;border-radius:6px;font-size:0.9rem;text-align:center;"></div>
+                        <div id="formFeedback" style="display:none;padding:1rem;margin-bottom:1.2rem;border-radius:10px;font-size:0.9rem;text-align:center;"></div>
+
+                        <div class="quick-chips-group">
+                            <span class="quick-chips-label">Quick Select Celebration</span>
+                            <div class="quick-chips-row" id="celebrationChips">
+                                <button type="button" class="quick-chip" data-value="Grand Wedding & Reception">Wedding &amp; Reception</button>
+                                <button type="button" class="quick-chip" data-value="Pre-Wedding Function (Sangeet / Haldi / Mehndi)">Sangeet / Haldi</button>
+                                <button type="button" class="quick-chip" data-value="Roka / Engagement Ceremony">Roka / Engagement</button>
+                                <button type="button" class="quick-chip" data-value="Milestone Anniversary (Silver / Golden Jubilee)">Anniversary</button>
+                            </div>
+                        </div>
+
+                        <div class="quick-chips-group">
+                            <span class="quick-chips-label">Expected Gathering Size</span>
+                            <div class="quick-chips-row" id="guestChips">
+                                <button type="button" class="quick-chip" data-value="Intimate (100 – 300 Guests)">100 – 300</button>
+                                <button type="button" class="quick-chip" data-value="Medium (300 – 600 Guests)">300 – 600</button>
+                                <button type="button" class="quick-chip" data-value="Grand Gala (600 – 1,200+ Guests)">600 – 1,200+</button>
+                            </div>
+                        </div>
 
                         <div class="form-row">
                             <input type="text" name="fullName" id="inqFullName" placeholder="Your Full Name *" required>
@@ -764,6 +966,67 @@
             <p>&copy; 2026 The Royal Banquet Palace. All rights reserved. | Crafted with bridal elegance for life's most sacred moments.</p>
         </div>
     </footer>
+
+    <!-- Venue Specification Bottom Sheet Modal -->
+    <div class="royal-modal-backdrop sheet-mobile-mode" id="venueSheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="venueSheetTitle" hidden>
+        <div class="venue-sheet-card" id="venueSheetCard">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <button type="button" class="modal-close-btn" id="venueSheetClose" aria-label="Close venue details">
+                <i class="fas fa-times"></i>
+            </button>
+            <span class="venue-sheet-tag" id="venueSheetTag">Palatial Grandeur</span>
+            <h3 id="venueSheetTitle">The Royal Palace</h3>
+            <p id="venueSheetDesc" style="font-size:0.92rem;color:var(--ink-body);line-height:1.68;"></p>
+            <div class="venue-sheet-specs" id="venueSheetSpecs"></div>
+            <ul class="venue-sheet-list" id="venueSheetFeatures"></ul>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <a href="#contact" class="btn btn-primary" id="venueSheetBookBtn" style="flex:1;min-width:180px;">
+                    <i class="far fa-calendar-check"></i> Check Dates &amp; Pricing
+                </a>
+                <a href="https://wa.me/919773980016?text=Hello%20Royal%20Banquet%20Palace%2C%20I%20would%20like%20to%20inquire%20about%20venue%20availability." target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="flex:1;min-width:160px;">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Curator
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Curated Gallery Lightbox Modal -->
+    <div class="royal-modal-backdrop" id="galleryLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+        <div class="lightbox-content">
+            <button type="button" class="modal-close-btn" id="lightboxClose" aria-label="Close photo preview" style="top:-0.5rem;right:0;">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="lightbox-img-wrap" id="lightboxImgWrap">
+                <img id="lightboxImg" src="" alt="Royal Banquet celebration highlight">
+            </div>
+            <div class="lightbox-caption">
+                <span id="lightboxCat">Grand Weddings</span>
+                <h4 id="lightboxTitle">Imperial Vows</h4>
+            </div>
+            <div class="lightbox-controls">
+                <button type="button" class="lightbox-nav-btn" id="lightboxPrev" aria-label="Previous photo">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span id="lightboxCounter" style="color:rgba(255,255,255,0.8);font-size:0.82rem;letter-spacing:1.2px;">1 / 16</span>
+                <button type="button" class="lightbox-nav-btn" id="lightboxNext" aria-label="Next photo">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sticky Thumb-Zone Concierge Bar -->
+    <div class="mobile-sticky-bar" aria-label="Quick Mobile Actions">
+        <a href="tel:+919773980016" class="sticky-call-btn" aria-label="Call +91 097739 80016">
+            <i class="fas fa-phone-alt"></i>
+        </a>
+        <a href="https://wa.me/919773980016?text=Namaste%2C%20we%20would%20like%20to%20plan%20a%20family%20celebration%20at%20The%20Royal%20Banquet%20Palace." target="_blank" rel="noopener noreferrer" class="sticky-wa-btn">
+            <i class="fab fa-whatsapp"></i> WhatsApp
+        </a>
+        <a href="#contact" class="sticky-tour-btn">
+            <i class="far fa-calendar-check"></i> Check Dates
+        </a>
+    </div>
 
     <!-- Lenis Smooth Scroll & Core Script -->
     <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
