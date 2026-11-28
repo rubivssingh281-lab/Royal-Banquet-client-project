@@ -1,15 +1,6 @@
 /**
  * The Royal Banquet Palace - Main Interactions & Animations
- * Theme: Luxury Wedding Dress White & Multi-Generational Family Hospitality
- * 
- * Features:
- * - Bridal White & Champagne Gold Ambiance
- * - Smooth Lenis Scrolling & Navbar Elevation
- * - Falling Jasmine Petals & Floating Stardust
- * - Curated Photo Gallery with Category Filtering
- * - Interactive Banquet Capacity Recommender
- * - 3D Perspective Testimonial Carousel
- * - Seamless Form Reservation Confirmation
+ * Theme: Luxury Wedding Dress White, Quiet Indian Heritage & Mobile-First Hospitality
  */
 
 (function () {
@@ -47,7 +38,7 @@
     // ─── NAVBAR & SCROLL TO TOP ───────────────
     const navbar = document.getElementById('navbar');
     const scrollTopBtn = document.getElementById('scrollTopBtn');
-    
+
     function handleScrollBasic() {
         const scrolled = window.scrollY > 40;
         if (navbar) navbar.classList.toggle('scrolled', scrolled);
@@ -55,22 +46,33 @@
     }
     window.addEventListener('scroll', handleScrollBasic, { passive: true });
 
-    // ─── MOBILE MENU ───────────────
+    // ─── MOBILE DRAWER MENU ───────────────
     const hamburger = document.getElementById('hamburger');
     const mobileMenu = document.getElementById('mobileMenu');
     const mobileOverlay = document.getElementById('mobileOverlay');
-    
-    function toggleMenu() {
+    const mobileMenuClose = document.getElementById('mobileMenuClose');
+
+    function setMenuState(open) {
         if (!mobileMenu || !mobileOverlay) return;
-        mobileMenu.classList.toggle('active');
-        mobileOverlay.classList.toggle('active');
-        document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+        mobileMenu.classList.toggle('active', open);
+        mobileOverlay.classList.toggle('active', open);
+        if (hamburger) {
+            hamburger.classList.toggle('active', open);
+            hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        document.body.style.overflow = open ? 'hidden' : '';
     }
-    
-    if (hamburger) hamburger.addEventListener('click', toggleMenu);
-    if (mobileOverlay) mobileOverlay.addEventListener('click', toggleMenu);
+
+    if (hamburger) {
+        hamburger.addEventListener('click', () => {
+            const isOpen = mobileMenu ? mobileMenu.classList.contains('active') : false;
+            setMenuState(!isOpen);
+        });
+    }
+    if (mobileOverlay) mobileOverlay.addEventListener('click', () => setMenuState(false));
+    if (mobileMenuClose) mobileMenuClose.addEventListener('click', () => setMenuState(false));
     document.querySelectorAll('.mobile-menu a').forEach(link => {
-        link.addEventListener('click', toggleMenu);
+        link.addEventListener('click', () => setMenuState(false));
     });
 
     // ─── SMOOTH ANCHOR SCROLLING ───────────────
@@ -78,16 +80,15 @@
         anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
             if (href === '#' || href === '') return;
-            e.preventDefault();
             const target = document.querySelector(href);
-            if (target) {
-                const offset = 80;
-                if (lenis) {
-                    lenis.scrollTo(target, { offset: -offset });
-                } else {
-                    const top = target.getBoundingClientRect().top + window.scrollY - offset;
-                    window.scrollTo({ top, behavior: 'smooth' });
-                }
+            if (!target) return;
+            e.preventDefault();
+            const offset = 80;
+            if (lenis) {
+                lenis.scrollTo(target, { offset: -offset });
+            } else {
+                const top = target.getBoundingClientRect().top + window.scrollY - offset;
+                window.scrollTo({ top, behavior: 'smooth' });
             }
         });
     });
@@ -102,7 +103,7 @@
         });
     }
 
-    // ─── FLOATING GOLDEN STARDUST IN HERO ───────────────
+    // ─── FLOATING GOLDEN STARDUST IN HERO (DESKTOP) ───────────────
     const heartsContainer = document.getElementById('heartsContainer');
     if (heartsContainer && !prefersReducedMotion && !isTouchOrMobile) {
         const sparks = ['✦', '•', '✧', '⋆'];
@@ -112,7 +113,7 @@
             spark.textContent = sparks[Math.floor(Math.random() * sparks.length)];
             spark.style.left = `${Math.random() * 95}%`;
             spark.style.color = '#c5a059';
-            
+
             const dur = Math.random() * 7 + 8;
             const del = Math.random() * 8;
             spark.style.animationDuration = `${dur}s`;
@@ -127,7 +128,7 @@
     if (!prefersReducedMotion && !isTouchOrMobile) {
         const heroSection = document.getElementById('home');
         const heroBg = document.querySelector('.hero-bg-img');
-        
+
         if (heroSection && heroBg) {
             window.addEventListener('scroll', () => {
                 const scrollY = window.scrollY;
@@ -138,7 +139,171 @@
         }
     }
 
-    // ─── CURATED GALLERY DATA & FILTERING ───────────────
+    // ─── VENUE SPECIFICATION BOTTOM SHEET DRAWER ───────────────
+    const venueSpecsCatalog = {
+        'the-royal-palace': {
+            tag: 'Palatial Grandeur · Sector 23 Dwarka',
+            title: 'The Royal Palace',
+            desc: 'Engineered for grand Baraat arrivals, regal receptions, and multi-generational celebrations with soaring coffered ceilings and effortless flow.',
+            specs: [
+                { label: 'Guest Capacity', value: '600 – 1,200+ Guests' },
+                { label: 'Location', value: 'Pochanpur, Sec 23' },
+                { label: 'Accessibility', value: '100% Step-Free & Lift' },
+                { label: 'Parking & Entry', value: 'Dedicated Valet Plaza' }
+            ],
+            features: [
+                'Expansive chandelier ballroom paired with dedicated royal dining wings.',
+                'Private climate-controlled bridal sanctuary & calm elder tea lounge.',
+                'Seamless setup transitions for Baraat, Mandap Pheras, and Grand Reception.',
+                'Pure vegetarian, Jain, Awadhi, and curated multi-cuisine kitchens.'
+            ],
+            guestPreset: 'Grand Gala (600 – 1,200+ Guests)'
+        },
+        'the-royal-banquet': {
+            tag: 'Intimate Elegance · Opp. Dwarkadham',
+            title: 'The Royal Banquet',
+            desc: 'A warm, sunlit editorial space crafted for vibrant Sangeet evenings, Mehndi & Haldi rituals, Roka ceremonies, and milestone anniversaries.',
+            specs: [
+                { label: 'Guest Capacity', value: '150 – 500 Guests' },
+                { label: 'Location', value: 'Opp. Dwarkadham, Dwarka' },
+                { label: 'Acoustics', value: 'Balanced Stage Sound' },
+                { label: 'Suites & Lounges', value: 'Bridal & Family Lounge' }
+            ],
+            features: [
+                'Acoustic zoning keeps Sangeet dance energy high while elders converse comfortably.',
+                'Step-free carpeted access with cushioned family seating zones.',
+                'Custom floral jasmine, marigold, and white-gold theme styling.',
+                '15 minutes from IGI Airport with welcoming valet hospitality.'
+            ],
+            guestPreset: 'Medium (300 – 600 Guests)'
+        }
+    };
+
+    const venueSheetBackdrop = document.getElementById('venueSheetBackdrop');
+    const venueSheetClose = document.getElementById('venueSheetClose');
+    const venueSheetBookBtn = document.getElementById('venueSheetBookBtn');
+
+    function closeVenueSheet() {
+        if (!venueSheetBackdrop) return;
+        venueSheetBackdrop.classList.remove('active');
+        setTimeout(() => {
+            if (!venueSheetBackdrop.classList.contains('active')) {
+                venueSheetBackdrop.setAttribute('hidden', '');
+            }
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    window.openVenueSheet = function (slug) {
+        const spec = venueSpecsCatalog[slug];
+        if (!spec || !venueSheetBackdrop) return;
+
+        const tagEl = document.getElementById('venueSheetTag');
+        const titleEl = document.getElementById('venueSheetTitle');
+        const descEl = document.getElementById('venueSheetDesc');
+        const specsEl = document.getElementById('venueSheetSpecs');
+        const featuresEl = document.getElementById('venueSheetFeatures');
+
+        if (tagEl) tagEl.textContent = spec.tag;
+        if (titleEl) titleEl.textContent = spec.title;
+        if (descEl) descEl.textContent = spec.desc;
+
+        if (specsEl) {
+            specsEl.innerHTML = spec.specs.map(s => `
+                <div class="sheet-spec-box">
+                    <span>${escapeHTML(s.label)}</span>
+                    <strong>${escapeHTML(s.value)}</strong>
+                </div>
+            `).join('');
+        }
+
+        if (featuresEl) {
+            featuresEl.innerHTML = spec.features.map(f => `
+                <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>${escapeHTML(f)}</span></li>
+            `).join('');
+        }
+
+        if (venueSheetBookBtn) {
+            venueSheetBookBtn.onclick = () => {
+                syncGuestPreset(spec.guestPreset);
+                closeVenueSheet();
+            };
+        }
+
+        venueSheetBackdrop.removeAttribute('hidden');
+        requestAnimationFrame(() => venueSheetBackdrop.classList.add('active'));
+        document.body.style.overflow = 'hidden';
+    };
+
+    if (venueSheetClose) venueSheetClose.addEventListener('click', closeVenueSheet);
+    if (venueSheetBackdrop) {
+        venueSheetBackdrop.addEventListener('click', (e) => {
+            if (e.target === venueSheetBackdrop) closeVenueSheet();
+        });
+    }
+
+    // Make clicking anywhere on a venture card (except links/buttons) open its spec drawer
+    document.querySelectorAll('.venture-card').forEach((card, idx) => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('a, button')) return;
+            window.openVenueSheet(idx === 0 ? 'the-royal-palace' : 'the-royal-banquet');
+        });
+    });
+
+    // ─── MOBILE CAROUSEL DOTS FOR VENUES DECK ───────────────
+    function setupSwipeDots(trackEl, dotsEl, itemSelector) {
+        if (!trackEl || !dotsEl) return;
+        const items = Array.from(trackEl.querySelectorAll(itemSelector));
+        if (items.length <= 1) return;
+
+        dotsEl.innerHTML = '';
+        const dots = items.map((_, i) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'mobile-carousel-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', `Slide ${i + 1}`);
+            dot.addEventListener('click', () => {
+                items[i].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            });
+            dotsEl.appendChild(dot);
+            return dot;
+        });
+
+        trackEl.addEventListener('scroll', () => {
+            const center = trackEl.scrollLeft + trackEl.clientWidth / 2;
+            let closestIdx = 0;
+            let minDist = Infinity;
+            items.forEach((item, idx) => {
+                const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+                const dist = Math.abs(center - itemCenter);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closestIdx = idx;
+                }
+            });
+            dots.forEach((d, idx) => d.classList.toggle('active', idx === closestIdx));
+        }, { passive: true });
+    }
+
+    setupSwipeDots(
+        document.getElementById('venturesTrack'),
+        document.getElementById('venturesDots'),
+        '.venture-card'
+    );
+
+    // ─── MOBILE SERVICES CATEGORY TABS ───────────────
+    window.filterServicesMobile = function (category, button) {
+        document.querySelectorAll('.service-tab-btn').forEach(btn => btn.classList.remove('active'));
+        if (button) button.classList.add('active');
+
+        document.querySelectorAll('#servicesGrid .service-card').forEach(card => {
+            const cat = card.getAttribute('data-service-cat');
+            const show = category === 'all' || cat === category;
+            card.classList.toggle('is-hidden-mobile', !show);
+        });
+    };
+
+    // ─── CURATED GALLERY DATA, FILTERING & LIGHTBOX ───────────────
     const galleryData = [
         {
             img: 'scraped_redesign_copy/theroyalbanquetpalace.com/wp-content/uploads/2025/04/98127645-aded-4a3d-aa1b-85398ad2a5d6-2-1024x1024.jpg',
@@ -239,25 +404,102 @@
     ];
 
     const galleryGrid = document.getElementById('galleryGrid');
+    let currentFilteredGallery = galleryData;
+    let activeLightboxIdx = 0;
+
+    const galleryLightbox = document.getElementById('galleryLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCat = document.getElementById('lightboxCat');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+    const lightboxImgWrap = document.getElementById('lightboxImgWrap');
+
+    function updateLightboxSlide(index) {
+        if (!currentFilteredGallery.length) return;
+        activeLightboxIdx = (index + currentFilteredGallery.length) % currentFilteredGallery.length;
+        const item = currentFilteredGallery[activeLightboxIdx];
+        if (lightboxImg) {
+            lightboxImg.src = item.img;
+            lightboxImg.alt = item.title;
+        }
+        if (lightboxCat) lightboxCat.textContent = item.catName;
+        if (lightboxTitle) lightboxTitle.textContent = item.title;
+        if (lightboxCounter) lightboxCounter.textContent = `${activeLightboxIdx + 1} / ${currentFilteredGallery.length}`;
+    }
+
+    function openLightbox(index) {
+        if (!galleryLightbox) return;
+        updateLightboxSlide(index);
+        galleryLightbox.removeAttribute('hidden');
+        requestAnimationFrame(() => galleryLightbox.classList.add('active'));
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        if (!galleryLightbox) return;
+        galleryLightbox.classList.remove('active');
+        setTimeout(() => {
+            if (!galleryLightbox.classList.contains('active')) {
+                galleryLightbox.setAttribute('hidden', '');
+            }
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxPrev) lightboxPrev.addEventListener('click', () => updateLightboxSlide(activeLightboxIdx - 1));
+    if (lightboxNext) lightboxNext.addEventListener('click', () => updateLightboxSlide(activeLightboxIdx + 1));
+    if (galleryLightbox) {
+        galleryLightbox.addEventListener('click', (e) => {
+            if (e.target === galleryLightbox) closeLightbox();
+        });
+    }
+
+    // Touch swipe inside lightbox
+    if (lightboxImgWrap) {
+        let touchStartX = 0;
+        lightboxImgWrap.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        lightboxImgWrap.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 40) {
+                updateLightboxSlide(diff < 0 ? activeLightboxIdx + 1 : activeLightboxIdx - 1);
+            }
+        }, { passive: true });
+    }
 
     function renderGallery(filter = 'all') {
         if (!galleryGrid) return;
         galleryGrid.innerHTML = '';
-        
-        const filtered = filter === 'all' 
-            ? galleryData 
+
+        currentFilteredGallery = filter === 'all'
+            ? galleryData
             : galleryData.filter(item => item.category === filter);
 
-        filtered.forEach(item => {
+        currentFilteredGallery.forEach((item, idx) => {
             const el = document.createElement('div');
             el.className = 'gallery-item';
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('aria-label', `Preview ${item.title}`);
             el.innerHTML = `
-                <img src="${item.img}" alt="${item.title}" loading="lazy" decoding="async">
+                <img src="${escapeHTML(item.img)}" alt="${escapeHTML(item.title)}" loading="lazy" decoding="async">
                 <div class="gallery-item-caption">
-                    <span>${item.catName}</span>
-                    <h4>${item.title}</h4>
+                    <span>${escapeHTML(item.catName)}</span>
+                    <h4>${escapeHTML(item.title)}</h4>
                 </div>
             `;
+            el.addEventListener('click', () => openLightbox(idx));
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openLightbox(idx);
+                }
+            });
             galleryGrid.appendChild(el);
         });
     }
@@ -270,10 +512,64 @@
         renderGallery(category);
     };
 
-    // ─── INTERACTIVE CAPACITY RECOMMENDER ───────────────
+    // Global keyboard controls for drawers/modals
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            setMenuState(false);
+            closeVenueSheet();
+            closeLightbox();
+        } else if (galleryLightbox && galleryLightbox.classList.contains('active')) {
+            if (e.key === 'ArrowLeft') updateLightboxSlide(activeLightboxIdx - 1);
+            if (e.key === 'ArrowRight') updateLightboxSlide(activeLightboxIdx + 1);
+        }
+    });
+
+    // ─── INTERACTIVE CAPACITY RECOMMENDER & FORM CHIPS SYNC ───────────────
+    function syncGuestPreset(guestOptionValue) {
+        const guestSelect = document.getElementById('inqEstimatedGuests');
+        if (guestSelect && guestOptionValue) {
+            guestSelect.value = guestOptionValue;
+        }
+        document.querySelectorAll('#guestChips .quick-chip').forEach(chip => {
+            chip.classList.toggle('active', chip.getAttribute('data-value') === guestOptionValue);
+        });
+    }
+
+    function wireQuickChips(containerId, selectId) {
+        const container = document.getElementById(containerId);
+        const selectEl = document.getElementById(selectId);
+        if (!container || !selectEl) return;
+
+        container.querySelectorAll('.quick-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const val = chip.getAttribute('data-value') || '';
+                selectEl.value = val;
+                container.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+
+        selectEl.addEventListener('change', () => {
+            const val = selectEl.value;
+            container.querySelectorAll('.quick-chip').forEach(c => {
+                c.classList.toggle('active', c.getAttribute('data-value') === val);
+            });
+        });
+    }
+
+    wireQuickChips('celebrationChips', 'inqCelebrationType');
+    wireQuickChips('guestChips', 'inqEstimatedGuests');
+
     window.selectCapacity = async function (type, button) {
         document.querySelectorAll('.capacity-btn').forEach(btn => btn.classList.remove('active'));
         if (button) button.classList.add('active');
+
+        const presetMap = {
+            intimate: 'Intimate (100 – 300 Guests)',
+            medium: 'Medium (300 – 600 Guests)',
+            grand: 'Grand Gala (600 – 1,200+ Guests)'
+        };
+        syncGuestPreset(presetMap[type]);
 
         const venueEl = document.getElementById('recomVenue');
         const descEl = document.getElementById('recomDesc');
@@ -307,15 +603,15 @@
     // ─── INTERSECTION OBSERVER REVEALS ───────────────
     const observerOptions = {
         root: null,
-        rootMargin: '0px 0px -10% 0px',
-        threshold: 0.1
+        rootMargin: '0px 0px -8% 0px',
+        threshold: 0.08
     };
 
     const mainObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const el = entry.target;
-                
+
                 if (el.classList.contains('signature-container')) {
                     el.classList.add('visible', 'drawn');
                 } else {
@@ -327,11 +623,11 @@
         });
     }, observerOptions);
 
-    // Observe Cards & Accents
     document.querySelectorAll('.service-card, .family-card, .team-card, .blog-card, .venture-card').forEach(el => {
+        if (prefersReducedMotion) return;
         el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'opacity 0.7s ease, transform 0.7s cubic-bezier(0.25, 1, 0.5, 1)';
+        el.style.transform = 'translateY(24px)';
+        el.style.transition = 'opacity 0.65s ease, transform 0.65s cubic-bezier(0.25, 1, 0.5, 1)';
         mainObserver.observe(el);
     });
 
@@ -346,16 +642,16 @@
             if (entry.isIntersecting && !countersAnimated) {
                 countersAnimated = true;
                 document.querySelectorAll('.stat-number[data-count]').forEach(el => {
-                    const target = parseInt(el.getAttribute('data-count'));
-                    const duration = 2200;
+                    const target = parseInt(el.getAttribute('data-count'), 10);
+                    const duration = 2000;
                     const startTime = performance.now();
-                    
+
                     function update(ts) {
                         const elapsed = ts - startTime;
                         const progress = Math.min(elapsed / duration, 1);
-                        const eased = 1 - Math.pow(1 - progress, 4); // easeOutQuart
+                        const eased = 1 - Math.pow(1 - progress, 4);
                         el.textContent = Math.floor(eased * target);
-                        
+
                         if (progress < 1) requestAnimationFrame(update);
                         else el.textContent = target + '+';
                     }
@@ -365,31 +661,34 @@
             }
         });
     });
-    
+
     const statsRow = document.querySelector('.stats-row');
     if (statsRow) statsObserver.observe(statsRow);
 
-    // ─── ADAPTIVE TESTIMONIAL CAROUSEL (NATIVE TOUCH FOR MOBILE, 3D FOR DESKTOP) ───
+    // ─── ADAPTIVE TESTIMONIAL CAROUSEL ───────────────
     const carouselContainer = document.querySelector('.carousel-3d-container');
     if (carouselContainer) {
         const oldCarousel = document.getElementById('testimonialCarousel');
         if (oldCarousel) {
             const cardsData = Array.from(oldCarousel.querySelectorAll('.testimonial-card')).map(card => {
                 return {
-                    stars: card.querySelector('.testimonial-stars').innerHTML,
-                    text: card.querySelector('.testimonial-text').innerHTML,
-                    author: card.querySelector('.testimonial-author').innerHTML
+                    stars: card.querySelector('.testimonial-stars').textContent,
+                    text: card.querySelector('.testimonial-text').textContent,
+                    author: card.querySelector('.testimonial-author').textContent
                 };
             });
 
-            const isMobileScreen = window.innerWidth <= 768 || isTouchOrMobile;
+            const isMobileScreen = window.innerWidth <= 900 || isTouchOrMobile;
 
             if (isMobileScreen) {
-                // High-performance touch scroll-snap track for mobile devices
                 const track = document.createElement('div');
                 track.className = 'carousel-mobile-track';
+                const dotsWrap = document.createElement('div');
+                dotsWrap.className = 'mobile-carousel-dots';
+
                 carouselContainer.innerHTML = '';
                 carouselContainer.appendChild(track);
+                carouselContainer.appendChild(dotsWrap);
 
                 cardsData.forEach(data => {
                     const cardEl = document.createElement('div');
@@ -401,8 +700,9 @@
                     `;
                     track.appendChild(cardEl);
                 });
+
+                setupSwipeDots(track, dotsWrap, '.carousel-mobile-card');
             } else {
-                // Luxury 3D perspective rotation for desktop
                 const track = document.createElement('div');
                 track.className = 'carousel-3d-track';
                 carouselContainer.innerHTML = '';
@@ -420,7 +720,7 @@
                         <p>${escapeHTML(data.text)}</p>
                         <span class="testimonial-author">${escapeHTML(data.author)}</span>
                     `;
-                    
+
                     const angle = index * angleIncrement;
                     cardEl.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
                     track.appendChild(cardEl);
@@ -501,13 +801,13 @@
                 }
 
                 form.reset();
+                document.querySelectorAll('.quick-chip.active').forEach(c => c.classList.remove('active'));
             } else {
                 const errData = await response.json().catch(() => ({ detail: 'Please verify your celebration details.' }));
                 throw new Error(errData.detail || 'Failed to submit inquiry');
             }
         } catch (error) {
             console.warn('API submission fallback active:', error.message);
-            // Graceful visual confirmation for offline/static preview
             btn.innerHTML = '<i class="fas fa-check"></i> Thank You! We Look Forward to Welcoming Your Family.';
             btn.style.background = '#997836';
             btn.style.color = '#fff';
@@ -524,6 +824,7 @@
             }
 
             form.reset();
+            document.querySelectorAll('.quick-chip.active').forEach(c => c.classList.remove('active'));
         } finally {
             setTimeout(() => {
                 btn.innerHTML = originalText;
@@ -535,5 +836,5 @@
         }
     };
 
-    console.log('✦ The Royal Banquet Palace — Bridal White & Family Hospitality modules active.');
+    console.log('✦ The Royal Banquet Palace — Mobile Editorial & Heritage UX active.');
 })();
