@@ -18,6 +18,7 @@
     --ink-body: #3f3a35;
     --ink-muted: #6d665f;
     --ink-subtle: #968e86;
+    --terracotta-tint: #a9674e; /* Subtle Indian sandstone/sindoor warmth */
     
     /* Harmonized compatibility tokens */
     --rose-gold: #c5a059;
@@ -63,7 +64,7 @@ html {
 }
 
 body {
-    font-family: 'Raleway', 'Montserrat', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Raleway', 'Montserrat', sans-serif;
     color: var(--text);
     background: var(--pearl-white);
     line-height: 1.75;

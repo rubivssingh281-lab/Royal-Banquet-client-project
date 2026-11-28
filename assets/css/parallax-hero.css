@@ -36,6 +36,12 @@
     }
 }
 
+/* Keep the Bridal Silk White editorial wash crisp and legible */
 .hero-overlay {
-    background: linear-gradient(to bottom, rgba(44,31,26,0.3) 0%, rgba(44,31,26,0.6) 100%) !important;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(252, 251, 249, 0.88) 55%,
+        rgba(252, 251, 249, 0.98) 100%
+    ) !important;
 }
