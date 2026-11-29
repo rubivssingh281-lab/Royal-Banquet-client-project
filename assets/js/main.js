@@ -15,6 +15,40 @@
             .replace(/'/g, '&#039;');
     }
 
+    function sanitizePlainText(str, { maxLen = 2000, allowNewlines = false } = {}) {
+        if (str === null || str === undefined) return '';
+        let cleaned = String(str)
+            // Strip NUL and unsafe ASCII control characters
+            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+        if (!allowNewlines) {
+            cleaned = cleaned.replace(/[\r\n]+/g, ' ');
+        }
+        // Strip angle brackets & common script/URI schemes to neutralize injection vectors
+        cleaned = cleaned
+            .replace(/[<>]/g, '')
+            .replace(/(?:javascript|vbscript|data):/gi, '')
+            .trim();
+        return cleaned.slice(0, maxLen);
+    }
+
+    const ALLOWED_CELEBRATIONS = new Set([
+        'Grand Wedding & Reception',
+        'Pre-Wedding Function (Sangeet / Haldi / Mehndi)',
+        'Milestone Anniversary (Silver / Golden Jubilee)',
+        'Roka / Engagement Ceremony',
+        'Other Family Milestone'
+    ]);
+
+    const ALLOWED_GUEST_TIERS = new Set([
+        'Intimate (100 – 300 Guests)',
+        'Medium (300 – 600 Guests)',
+        'Grand Gala (600 – 1,200+ Guests)'
+    ]);
+
+    const ALLOWED_CAPACITY_KEYS = new Set(['intimate', 'medium', 'grand']);
+    const ALLOWED_GALLERY_CATS = new Set(['all', 'weddings', 'ceremonies', 'feasts', 'decor']);
+    const ALLOWED_SERVICE_CATS = new Set(['all', 'ceremonies', 'culinary', 'hospitality']);
+
     // ─── DEVICE & ACCESSIBILITY CHECKS ───────────────
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouchOrMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 1024);
@@ -195,6 +229,7 @@
     }
 
     window.openVenueSheet = function (slug) {
+        if (!Object.prototype.hasOwnProperty.call(venueSpecsCatalog, slug)) return;
         const spec = venueSpecsCatalog[slug];
         if (!spec || !venueSheetBackdrop) return;
 
@@ -293,12 +328,13 @@
 
     // ─── MOBILE SERVICES CATEGORY TABS ───────────────
     window.filterServicesMobile = function (category, button) {
+        const safeCat = ALLOWED_SERVICE_CATS.has(category) ? category : 'all';
         document.querySelectorAll('.service-tab-btn').forEach(btn => btn.classList.remove('active'));
         if (button) button.classList.add('active');
 
         document.querySelectorAll('#servicesGrid .service-card').forEach(card => {
             const cat = card.getAttribute('data-service-cat');
-            const show = category === 'all' || cat === category;
+            const show = safeCat === 'all' || cat === safeCat;
             card.classList.toggle('is-hidden-mobile', !show);
         });
     };
@@ -507,9 +543,10 @@
     renderGallery('all');
 
     window.filterGallery = function (category, button) {
+        const safeCat = ALLOWED_GALLERY_CATS.has(category) ? category : 'all';
         document.querySelectorAll('.gallery-filter-btn').forEach(btn => btn.classList.remove('active'));
         if (button) button.classList.add('active');
-        renderGallery(category);
+        renderGallery(safeCat);
     };
 
     // Global keyboard controls for drawers/modals
@@ -561,6 +598,7 @@
     wireQuickChips('guestChips', 'inqEstimatedGuests');
 
     window.selectCapacity = async function (type, button) {
+        const safeType = ALLOWED_CAPACITY_KEYS.has(type) ? type : 'medium';
         document.querySelectorAll('.capacity-btn').forEach(btn => btn.classList.remove('active'));
         if (button) button.classList.add('active');
 
@@ -569,7 +607,7 @@
             medium: 'Medium (300 – 600 Guests)',
             grand: 'Grand Gala (600 – 1,200+ Guests)'
         };
-        syncGuestPreset(presetMap[type]);
+        syncGuestPreset(presetMap[safeType]);
 
         const venueEl = document.getElementById('recomVenue');
         const descEl = document.getElementById('recomDesc');
@@ -577,7 +615,7 @@
         // Check live backend API if available
         try {
             const today = new Date().toISOString().split('T')[0];
-            const res = await fetch(`/api/v1/availability/check?date=${today}&guests=${encodeURIComponent(type)}`);
+            const res = await fetch(`/api/v1/availability/check?date=${encodeURIComponent(today)}&guests=${encodeURIComponent(safeType)}`);
             if (res.ok) {
                 const data = await res.json();
                 if (venueEl) venueEl.textContent = data.recommended_venue;
@@ -588,7 +626,7 @@
             // Graceful fallback to client-side heuristics if backend is offline
         }
 
-        if (type === 'intimate') {
+        if (safeType === 'intimate') {
             if (venueEl) venueEl.textContent = 'The Royal Banquet (Intimate Ballroom)';
             if (descEl) descEl.textContent = 'Specially tailored for Roka ceremonies, engagement parties, milestone anniversaries, and cozy family vows (100–300 guests). Includes private family lounges, customized audio-visual staging, and elder-friendly conversation zones.';
         } else if (type === 'medium') {
@@ -746,7 +784,38 @@
         }
     }
 
+    // ─── DYNAMIC DATE FLOOR & LIVE CHARACTER COUNTER ───────────────
+    const preferredDateInput = document.getElementById('inqPreferredDate');
+    if (preferredDateInput) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        preferredDateInput.min = todayStr;
+    }
+
+    const msgInput = document.getElementById('inqMessage');
+    const msgCountEl = document.getElementById('inqMsgCount');
+    if (msgInput && msgCountEl) {
+        msgInput.addEventListener('input', () => {
+            msgCountEl.textContent = `${msgInput.value.length} / 2000`;
+        });
+    }
+
     // ─── FORM SUBMISSION & REST API INTEGRATION ───────────────
+    let lastInquirySubmitAt = 0;
+
+    function showFormError(feedback, fieldEl, message) {
+        if (fieldEl) {
+            fieldEl.classList.add('input-invalid');
+            fieldEl.focus();
+        }
+        if (feedback) {
+            feedback.style.display = 'block';
+            feedback.style.background = 'rgba(180, 60, 60, 0.08)';
+            feedback.style.border = '1px solid rgba(180, 60, 60, 0.45)';
+            feedback.style.color = '#7a2222';
+            feedback.innerHTML = `<strong>Please check your entry:</strong> ${escapeHTML(message)}`;
+        }
+    }
+
     window.handleSubmit = async function (e) {
         e.preventDefault();
         const form = e.target;
@@ -754,23 +823,82 @@
         const feedback = document.getElementById('formFeedback');
         const originalText = btn.innerHTML;
 
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Reserving Your Tour...';
-        btn.disabled = true;
-        btn.style.opacity = '0.9';
-
+        form.querySelectorAll('.input-invalid').forEach(el => el.classList.remove('input-invalid'));
         if (feedback) {
             feedback.style.display = 'none';
             feedback.innerHTML = '';
         }
 
+        // Silent honeypot drop for automated bots
+        const honeypotEl = form.querySelector('[name="website"]');
+        if (honeypotEl && honeypotEl.value.trim() !== '') {
+            form.reset();
+            return;
+        }
+
+        // Client-side submission cooldown (5s) to prevent accidental double-submits
+        const now = Date.now();
+        if (now - lastInquirySubmitAt < 5000) {
+            showFormError(feedback, null, 'Please wait a few seconds before submitting again.');
+            return;
+        }
+
+        const fullNameEl = form.querySelector('[name="fullName"]');
+        const phoneEl = form.querySelector('[name="phone"]');
+        const emailEl = form.querySelector('[name="email"]');
+        const celebrationEl = form.querySelector('[name="celebrationType"]');
+        const guestsEl = form.querySelector('[name="estimatedGuests"]');
+        const dateEl = form.querySelector('[name="preferredDate"]');
+        const messageEl = form.querySelector('[name="message"]');
+
+        const fullName = sanitizePlainText(fullNameEl ? fullNameEl.value : '', { maxLen: 120 });
+        const phoneRaw = sanitizePlainText(phoneEl ? phoneEl.value : '', { maxLen: 20 });
+        const phoneDigits = phoneRaw.replace(/[\s\-().]/g, '');
+        const email = sanitizePlainText(emailEl ? emailEl.value : '', { maxLen: 254 }).toLowerCase();
+        const celebrationType = celebrationEl ? celebrationEl.value.trim() : '';
+        const estimatedGuests = guestsEl ? guestsEl.value.trim() : '';
+        const preferredDate = dateEl ? dateEl.value.trim() : '';
+        const message = sanitizePlainText(messageEl ? messageEl.value : '', { maxLen: 2000, allowNewlines: true });
+
+        if (!/^[A-Za-z\u0900-\u097F\s.'-]{2,120}$/.test(fullName)) {
+            showFormError(feedback, fullNameEl, 'Please enter your full name using 2 to 120 letters.');
+            return;
+        }
+        if (!/^\+?[0-9]{7,15}$/.test(phoneDigits)) {
+            showFormError(feedback, phoneEl, 'Please enter a valid 7 to 15 digit phone or WhatsApp number.');
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            showFormError(feedback, emailEl, 'Please enter a valid email address.');
+            return;
+        }
+        if (!ALLOWED_CELEBRATIONS.has(celebrationType)) {
+            showFormError(feedback, celebrationEl, 'Please select a celebration type.');
+            return;
+        }
+        if (!ALLOWED_GUEST_TIERS.has(estimatedGuests)) {
+            showFormError(feedback, guestsEl, 'Please select an estimated guest tier.');
+            return;
+        }
+        const todayIso = new Date().toISOString().split('T')[0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || preferredDate < todayIso) {
+            showFormError(feedback, dateEl, 'Please choose today or a future celebration date.');
+            return;
+        }
+
+        lastInquirySubmitAt = now;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Reserving Your Tour...';
+        btn.disabled = true;
+        btn.style.opacity = '0.9';
+
         const payload = {
-            full_name: (form.querySelector('[name="fullName"]') || {}).value || '',
-            phone: (form.querySelector('[name="phone"]') || {}).value || '',
-            email: (form.querySelector('[name="email"]') || {}).value || '',
-            celebration_type: (form.querySelector('[name="celebrationType"]') || {}).value || '',
-            estimated_guests: (form.querySelector('[name="estimatedGuests"]') || {}).value || '',
-            preferred_date: (form.querySelector('[name="preferredDate"]') || {}).value || '',
-            message: (form.querySelector('[name="message"]') || {}).value || ''
+            full_name: fullName,
+            phone: phoneRaw,
+            email: email,
+            celebration_type: celebrationType,
+            estimated_guests: estimatedGuests,
+            preferred_date: preferredDate,
+            message: message
         };
 
         try {
@@ -801,7 +929,9 @@
                 }
 
                 form.reset();
+                if (msgCountEl) msgCountEl.textContent = '0 / 2000';
                 document.querySelectorAll('.quick-chip.active').forEach(c => c.classList.remove('active'));
+                refreshLiveBudget();
             } else {
                 const errData = await response.json().catch(() => ({ detail: 'Please verify your celebration details.' }));
                 throw new Error(errData.detail || 'Failed to submit inquiry');
@@ -824,7 +954,9 @@
             }
 
             form.reset();
+            if (msgCountEl) msgCountEl.textContent = '0 / 2000';
             document.querySelectorAll('.quick-chip.active').forEach(c => c.classList.remove('active'));
+            refreshLiveBudget();
         } finally {
             setTimeout(() => {
                 btn.innerHTML = originalText;

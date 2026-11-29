@@ -195,7 +195,49 @@
     display: none;
 }
 
-/* 7. Interactive Form Quick-Tap Chips (Mobile-First Ergonomics) */
+/* 7. Interactive Form Quick-Tap Chips & Input Security UX */
+.hp-field-wrap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.form-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: -0.45rem 0 1.15rem;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+}
+
+.form-security-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.form-security-note i {
+    color: var(--gold-dark);
+}
+
+.form-char-count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+.contact-form input.input-invalid,
+.contact-form select.input-invalid,
+.contact-form textarea.input-invalid {
+    border-color: #b43c3c !important;
+    box-shadow: 0 0 0 3px rgba(180, 60, 60, 0.14) !important;
+}
+
 .quick-chips-group {
     margin-bottom: 1.25rem;
 }

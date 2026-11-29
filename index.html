@@ -806,11 +806,17 @@
             <div class="contact-grid">
                 <!-- Form -->
                 <div>
-                    <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)">
+                    <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)" novalidate>
                         <h3>Reserve Your Date &amp; Private Tour</h3>
                         <p class="form-desc">Tap your celebration preferences below or fill in your details—our family concierge responds within 2 business hours.</p>
                         
-                        <div id="formFeedback" style="display:none;padding:1rem;margin-bottom:1.2rem;border-radius:10px;font-size:0.9rem;text-align:center;"></div>
+                        <div id="formFeedback" role="alert" aria-live="polite" style="display:none;padding:1rem;margin-bottom:1.2rem;border-radius:10px;font-size:0.9rem;text-align:center;"></div>
+
+                        <!-- Anti-bot honeypot (invisible to human visitors) -->
+                        <div class="hp-field-wrap" aria-hidden="true">
+                            <label for="inqWebsite">Leave this field empty</label>
+                            <input type="text" name="website" id="inqWebsite" tabindex="-1" autocomplete="off" maxlength="100">
+                        </div>
 
                         <div class="quick-chips-group">
                             <span class="quick-chips-label">Quick Select Celebration</span>
@@ -832,12 +838,12 @@
                         </div>
 
                         <div class="form-row">
-                            <input type="text" name="fullName" id="inqFullName" placeholder="Your Full Name *" required>
-                            <input type="tel" name="phone" id="inqPhone" placeholder="Mobile Phone / WhatsApp *" required>
+                            <input type="text" name="fullName" id="inqFullName" placeholder="Your Full Name *" minlength="2" maxlength="120" autocomplete="name" pattern="^[A-Za-z\u0900-\u097F\s.'-]{2,120}$" title="Please enter a valid name (2–120 letters)" required>
+                            <input type="tel" name="phone" id="inqPhone" placeholder="Mobile Phone / WhatsApp *" minlength="7" maxlength="20" inputmode="tel" autocomplete="tel" pattern="^\+?[0-9\s\-\(\)]{7,20}$" title="Enter 7 to 15 digits (optional + country code)" required>
                         </div>
                         
                         <div class="form-row">
-                            <input type="email" name="email" id="inqEmail" placeholder="Email Address *" required>
+                            <input type="email" name="email" id="inqEmail" placeholder="Email Address *" maxlength="254" autocomplete="email" inputmode="email" required>
                             <select name="celebrationType" id="inqCelebrationType" required>
                                 <option value="">Celebration Type *</option>
                                 <option value="Grand Wedding & Reception">Grand Wedding & Reception</option>
@@ -855,7 +861,7 @@
                                 <option value="Medium (300 – 600 Guests)">Medium (300 – 600 Guests)</option>
                                 <option value="Grand Gala (600 – 1,200+ Guests)">Grand Gala (600 – 1,200+ Guests)</option>
                             </select>
-                            <input type="date" name="preferredDate" id="inqPreferredDate" placeholder="Preferred Date" min="2026-11-29" required>
+                            <input type="date" name="preferredDate" id="inqPreferredDate" placeholder="Preferred Date" min="2026-11-29" max="2030-12-31" required>
                         </div>
 
                         <div class="estimator-live-pill" id="estimatorLivePill" style="background:rgba(200,168,130,0.12);border:1px solid rgba(200,168,130,0.3);border-radius:10px;padding:12px 16px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;">
@@ -863,10 +869,14 @@
                             <strong id="liveBudgetQuote" style="font-size:1.1rem;color:var(--gold);font-family:var(--font-heading);">₹3,50,000+</strong>
                         </div>
 
-                        <textarea name="message" id="inqMessage" placeholder="Tell us about your family's vision, custom traditions, or dietary requirements..."></textarea>
+                        <textarea name="message" id="inqMessage" maxlength="2000" placeholder="Tell us about your family's vision, custom traditions, or dietary requirements..."></textarea>
+                        <div class="form-meta-row">
+                            <span class="form-security-note"><i class="fas fa-shield-alt" aria-hidden="true"></i> Protected inquiry form · Zero spam</span>
+                            <span class="form-char-count" id="inqMsgCount">0 / 2000</span>
+                        </div>
                         
                         <button type="submit" id="inqSubmitBtn" class="btn btn-primary" style="width:100%;padding:1rem;font-size:0.86rem;">
-                            <i class="far fa-paper-plane"></i> Submit Family Inquiry & Request Tour
+                            <i class="far fa-paper-plane"></i> Submit Family Inquiry &amp; Request Tour
                         </button>
                     </form>
                 </div>
