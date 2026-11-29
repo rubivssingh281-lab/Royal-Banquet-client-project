@@ -855,7 +855,12 @@
                                 <option value="Medium (300 – 600 Guests)">Medium (300 – 600 Guests)</option>
                                 <option value="Grand Gala (600 – 1,200+ Guests)">Grand Gala (600 – 1,200+ Guests)</option>
                             </select>
-                            <input type="date" name="preferredDate" id="inqPreferredDate" placeholder="Preferred Date" required>
+                            <input type="date" name="preferredDate" id="inqPreferredDate" placeholder="Preferred Date" min="2026-11-29" required>
+                        </div>
+
+                        <div class="estimator-live-pill" id="estimatorLivePill" style="background:rgba(200,168,130,0.12);border:1px solid rgba(200,168,130,0.3);border-radius:10px;padding:12px 16px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-size:0.85rem;color:var(--text-dark);"><i class="fas fa-coins" style="color:var(--gold);margin-right:6px;"></i> Est. Package Range:</span>
+                            <strong id="liveBudgetQuote" style="font-size:1.1rem;color:var(--gold);font-family:var(--font-heading);">₹3,50,000+</strong>
                         </div>
 
                         <textarea name="message" id="inqMessage" placeholder="Tell us about your family's vision, custom traditions, or dietary requirements..."></textarea>

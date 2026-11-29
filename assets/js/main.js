@@ -836,5 +836,36 @@
         }
     };
 
+    // ─── LIVE BUDGET QUOTE CALCULATOR ──────────
+    const quoteDisplay = document.getElementById('liveBudgetQuote');
+    const celebrationSelect = document.getElementById('inqCelebrationType');
+    const guestsSelect = document.getElementById('inqEstimatedGuests');
+
+    function refreshLiveBudget() {
+        if (!quoteDisplay) return;
+        const type = celebrationSelect ? celebrationSelect.value : '';
+        const guests = guestsSelect ? guestsSelect.value : '';
+
+        let basePerGuest = 2200;
+        if (type.includes('Wedding')) basePerGuest = 2600;
+        else if (type.includes('Anniversary')) basePerGuest = 2000;
+        else if (type.includes('Roka')) basePerGuest = 2400;
+
+        let multiplier = 250;
+        if (guests.includes('Intimate')) multiplier = 200;
+        else if (guests.includes('Medium')) multiplier = 450;
+        else if (guests.includes('Grand')) multiplier = 850;
+
+        const estTotal = (basePerGuest * multiplier) + 65000;
+        quoteDisplay.textContent = `₹${(Math.round(estTotal / 5000) * 5000).toLocaleString('en-IN')}+`;
+    }
+
+    celebrationSelect?.addEventListener('change', refreshLiveBudget);
+    guestsSelect?.addEventListener('change', refreshLiveBudget);
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+        chip.addEventListener('click', () => setTimeout(refreshLiveBudget, 50));
+    });
+    refreshLiveBudget();
+
     console.log('✦ The Royal Banquet Palace — Mobile Editorial & Heritage UX active.');
 })();
