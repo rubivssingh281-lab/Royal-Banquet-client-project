@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
 from backend.app.models.entities import AdminUser
@@ -37,10 +37,15 @@ async def create_inquiry(
     try:
         inquiry = await InquiryService.create_inquiry(db, payload)
         return inquiry
-    except Exception as e:
+    except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to process inquiry: {str(e)}"
+            detail=str(e)
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unable to process inquiry at this time. Please verify your details."
         )
 
 
@@ -50,8 +55,13 @@ async def create_inquiry(
     summary="List Inquiries (Admin Concierge Only)"
 )
 async def list_inquiries(
-    status_filter: Optional[str] = Query(None, alias="status", description="Filter by pending|contacted|confirmed|cancelled"),
-    search: Optional[str] = Query(None, description="Search by name, phone, or email"),
+    status_filter: Optional[str] = Query(
+        None,
+        alias="status",
+        pattern="^(pending|contacted|confirmed|cancelled)$",
+        description="Filter by pending|contacted|confirmed|cancelled"
+    ),
+    search: Optional[str] = Query(None, max_length=100, description="Search by name, phone, or email"),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     current_admin: AdminUser = Depends(get_current_admin),
@@ -82,8 +92,8 @@ async def get_inquiry_stats(
     summary="Update Inquiry Status & Concierge Notes"
 )
 async def update_inquiry_status(
-    inquiry_id: int,
-    payload: InquiryUpdateStatusDTO,
+    inquiry_id: int = Path(..., ge=1, description="Positive inquiry identifier"),
+    payload: InquiryUpdateStatusDTO = ...,
     current_admin: AdminUser = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db)
 ):

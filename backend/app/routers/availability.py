@@ -16,8 +16,8 @@ router = APIRouter(prefix="/availability", tags=["Date & Capacity Availability"]
     summary="Check Date Availability & Ballroom Recommendation"
 )
 async def check_availability(
-    date: str = Query(..., description="Target celebration date in YYYY-MM-DD format"),
-    guests: str = Query("medium", description="Guest count tier (e.g. intimate, medium, grand)"),
+    date: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$", description="Target celebration date in YYYY-MM-DD format"),
+    guests: str = Query("medium", max_length=40, pattern=r"^[a-zA-Z0-9\s\-–+,]+$", description="Guest count tier (e.g. intimate, medium, grand)"),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -33,7 +33,7 @@ async def check_availability(
     summary="Get Monthly Reservation Availability Calendar"
 )
 async def get_monthly_calendar(
-    month: str = Query(..., description="Target month in YYYY-MM format (e.g. 2026-12)"),
+    month: str = Query(..., pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="Target month in YYYY-MM format (e.g. 2026-12)"),
     db: AsyncSession = Depends(get_db)
 ):
     """Returns booked dates and slots across all ballrooms for a given calendar month."""

@@ -1,9 +1,25 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_UNSAFE_HTML_RE = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>|[<>]|(?:javascript|vbscript|data):", re.IGNORECASE)
+_NAME_RE = re.compile(r"^[A-Za-z\u0900-\u097F\s.'-]{2,120}$")
+
+
+def sanitize_plain_text(value: str, *, allow_newlines: bool = False) -> str:
+    """Strips control chars and rejects HTML/script injection payloads."""
+    cleaned = _CONTROL_CHAR_RE.sub("", value)
+    if not allow_newlines:
+        cleaned = re.sub(r"[\r\n]+", " ", cleaned)
+    cleaned = cleaned.strip()
+    if _UNSAFE_HTML_RE.search(cleaned):
+        raise ValueError("Input contains disallowed HTML or script characters.")
+    return cleaned
 
 
 # ─── COMMON & RFC 9457 SCHEMAS ──────────────────────────────────────────────
@@ -25,23 +41,64 @@ class InquiryCreateDTO(BaseModel):
     """Payload received from the frontend reservation & consultation form."""
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    full_name: str = Field(..., min_length=2, max_length=200, description="Full name of contact person")
-    phone: str = Field(..., min_length=7, max_length=25, description="Mobile / WhatsApp number")
-    email: EmailStr = Field(..., description="Valid contact email address")
+    full_name: str = Field(..., min_length=2, max_length=120, description="Full name of contact person")
+    phone: str = Field(..., min_length=7, max_length=20, description="Mobile / WhatsApp number")
+    email: EmailStr = Field(..., max_length=254, description="Valid contact email address")
     celebration_type: str = Field(..., min_length=2, max_length=100, description="Type of event/celebration")
-    estimated_guests: str = Field(..., min_length=2, max_length=50, description="Guest tier (e.g. 100-300, 300-600, 600-1200+)")
-    preferred_date: str = Field(..., min_length=6, max_length=30, description="Preferred event date (YYYY-MM-DD or descriptive)")
-    venue_id: Optional[int] = Field(default=None, description="Preferred venue ID if pre-selected")
-    message: Optional[str] = Field(default=None, max_length=3000, description="Special vision, traditions, or dietary requests")
+    estimated_guests: str = Field(..., min_length=2, max_length=60, description="Guest tier (e.g. 100-300, 300-600, 600-1200+)")
+    preferred_date: str = Field(..., min_length=10, max_length=10, description="Preferred event date (YYYY-MM-DD)")
+    venue_id: Optional[int] = Field(default=None, ge=1, description="Preferred venue ID if pre-selected")
+    message: Optional[str] = Field(default=None, max_length=2000, description="Special vision, traditions, or dietary requests")
+
+    @field_validator("full_name")
+    @classmethod
+    def validate_full_name(cls, v: str) -> str:
+        cleaned = sanitize_plain_text(v)
+        if not _NAME_RE.match(cleaned):
+            raise ValueError("Full name must contain 2 to 120 valid alphabetic characters.")
+        return cleaned
 
     @field_validator("phone")
     @classmethod
     def validate_phone(cls, v: str) -> str:
-        # Strip common formatting characters
-        cleaned = re.sub(r"[\s\-\(\)\.]", "", v)
+        cleaned_text = sanitize_plain_text(v)
+        cleaned = re.sub(r"[\s\-\(\)\.]", "", cleaned_text)
         if not re.match(r"^\+?[0-9]{7,15}$", cleaned):
             raise ValueError("Phone number must contain between 7 and 15 digits, optionally prefixed with '+'")
-        return v
+        return cleaned_text
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: EmailStr) -> str:
+        return str(v).strip().lower()
+
+    @field_validator("celebration_type", "estimated_guests")
+    @classmethod
+    def validate_selection_fields(cls, v: str) -> str:
+        return sanitize_plain_text(v)
+
+    @field_validator("preferred_date")
+    @classmethod
+    def validate_preferred_date(cls, v: str) -> str:
+        cleaned = sanitize_plain_text(v)
+        try:
+            parsed = date.fromisoformat(cleaned)
+        except ValueError as exc:
+            raise ValueError("Preferred date must be a valid YYYY-MM-DD date.") from exc
+        today = date.today()
+        if parsed < today:
+            raise ValueError("Preferred date cannot be in the past.")
+        if parsed.year > today.year + 5:
+            raise ValueError("Preferred date cannot be more than 5 years in the future.")
+        return parsed.isoformat()
+
+    @field_validator("message")
+    @classmethod
+    def validate_message(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = sanitize_plain_text(v, allow_newlines=True)
+        return cleaned or None
 
 
 class InquiryUpdateStatusDTO(BaseModel):
@@ -50,6 +107,14 @@ class InquiryUpdateStatusDTO(BaseModel):
 
     status: str = Field(..., pattern="^(pending|contacted|confirmed|cancelled)$")
     admin_notes: Optional[str] = Field(default=None, max_length=2000)
+
+    @field_validator("admin_notes")
+    @classmethod
+    def validate_admin_notes(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = sanitize_plain_text(v, allow_newlines=True)
+        return cleaned or None
 
 
 class InquiryResponseDTO(BaseModel):
@@ -110,10 +175,20 @@ class TestimonialCreateDTO(BaseModel):
     """Public customer review submission."""
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    author_names: str = Field(..., min_length=2, max_length=200)
-    event_type: str = Field(default="Family Celebration", max_length=100)
+    author_names: str = Field(..., min_length=2, max_length=120)
+    event_type: str = Field(default="Family Celebration", min_length=2, max_length=100)
     rating: int = Field(default=5, ge=1, le=5)
     review_text: str = Field(..., min_length=10, max_length=2000)
+
+    @field_validator("author_names", "event_type")
+    @classmethod
+    def validate_meta(cls, v: str) -> str:
+        return sanitize_plain_text(v)
+
+    @field_validator("review_text")
+    @classmethod
+    def validate_review_text(cls, v: str) -> str:
+        return sanitize_plain_text(v, allow_newlines=True)
 
 
 class TestimonialResponseDTO(BaseModel):
@@ -151,8 +226,8 @@ class LoginRequestDTO(BaseModel):
     """Admin login credentials."""
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    username: EmailStr = Field(..., description="Admin email address")
-    password: str = Field(..., min_length=6, description="Admin password")
+    username: EmailStr = Field(..., max_length=254, description="Admin email address")
+    password: str = Field(..., min_length=6, max_length=128, description="Admin password")
 
 
 class TokenResponseDTO(BaseModel):

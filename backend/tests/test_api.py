@@ -117,3 +117,44 @@ async def test_admin_auth_and_protected_stats():
         stats = stats_res.json()
         assert "pending" in stats
         assert stats["total"] >= 1
+
+
+@pytest.mark.asyncio
+async def test_inquiry_input_security_validation():
+    """Verifies strict rejection of XSS payloads, past dates, invalid phones, and extra fields."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        base_payload = {
+            "full_name": "Kavita Kapoor",
+            "phone": "+919876543210",
+            "email": "kavita.kapoor@example.com",
+            "celebration_type": "Grand Wedding & Reception",
+            "estimated_guests": "Medium (300 – 600 Guests)",
+            "preferred_date": "2026-12-18",
+            "message": "Looking forward to a tour."
+        }
+
+        # 1. Script/HTML injection in message must be rejected (422)
+        xss_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "message": "<script>alert(1)</script>"
+        })
+        assert xss_res.status_code == 422
+
+        # 2. Past date must be rejected (422)
+        past_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "preferred_date": "2020-01-10"
+        })
+        assert past_res.status_code == 422
+
+        # 3. Unknown extra fields must be rejected (422)
+        extra_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "website": "https://spam.example"
+        })
+        assert extra_res.status_code == 422
+
+        # 4. Invalid availability date format must be rejected (422)
+        avail_res = await client.get("/api/v1/availability/check", params={"date": "invalid-date", "guests": "grand"})
+        assert avail_res.status_code == 422

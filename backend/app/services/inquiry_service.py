@@ -57,10 +57,17 @@ class InquiryService:
         if status:
             query = query.where(Inquiry.status == status)
         if search:
+            escaped = (
+                search.strip()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+            pattern = f"%{escaped}%"
             query = query.where(
-                (Inquiry.full_name.ilike(f"%{search}%")) |
-                (Inquiry.phone.ilike(f"%{search}%")) |
-                (Inquiry.email.ilike(f"%{search}%"))
+                (Inquiry.full_name.ilike(pattern, escape="\\")) |
+                (Inquiry.phone.ilike(pattern, escape="\\")) |
+                (Inquiry.email.ilike(pattern, escape="\\"))
             )
         query = query.limit(limit).offset(offset)
         result = await db.execute(query)
