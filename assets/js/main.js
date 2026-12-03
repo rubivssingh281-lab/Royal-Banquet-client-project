@@ -15,11 +15,11 @@
             .replace(/'/g, '&#039;');
     }
 
-    function sanitizePlainText(str, { maxLen = 2000, allowNewlines = false } = {}) {
+    function sanitizePlainText(str, { maxLen = 2000, allowNewlines = false, stripFormulaLead = true } = {}) {
         if (str === null || str === undefined) return '';
         let cleaned = String(str)
-            // Strip NUL and unsafe ASCII control characters
-            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+            // Strip NUL, unsafe ASCII control chars, zero-width & BiDi override chars
+            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u200B-\u200D\uFEFF\u202A-\u202E\u2066-\u2069]/g, '');
         if (!allowNewlines) {
             cleaned = cleaned.replace(/[\r\n]+/g, ' ');
         }
@@ -28,6 +28,9 @@
             .replace(/[<>]/g, '')
             .replace(/(?:javascript|vbscript|data):/gi, '')
             .trim();
+        if (stripFormulaLead) {
+            cleaned = cleaned.replace(/^[=@\t\r]+/, '').trim();
+        }
         return cleaned.slice(0, maxLen);
     }
 
@@ -800,11 +803,55 @@
     }
 
     // ─── FORM SUBMISSION & REST API INTEGRATION ───────────────
+    const formLoadedAt = Date.now();
     let lastInquirySubmitAt = 0;
+
+    function clearFieldErrors(form) {
+        if (!form) return;
+        form.querySelectorAll('.input-invalid').forEach(el => el.classList.remove('input-invalid'));
+        form.querySelectorAll('.field-error-msg.visible').forEach(el => {
+            el.classList.remove('visible');
+            el.textContent = '';
+        });
+    }
+
+    function attachLiveFieldSanitizer(el, opts) {
+        if (!el) return;
+        const cleanInPlace = () => {
+            const raw = el.value;
+            const cleaned = sanitizePlainText(raw, { ...opts, stripFormulaLead: false });
+            // Only rewrite on dangerous chars/trim edges after blur or paste to preserve typing spaces
+            if (cleaned !== raw && /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u200B-\u200D\uFEFF\u202A-\u202E\u2066-\u2069<>]|(?:javascript|vbscript|data):/i.test(raw)) {
+                el.value = cleaned;
+            }
+            el.classList.remove('input-invalid');
+            const errId = el.getAttribute('aria-describedby');
+            const errEl = errId ? document.getElementById(errId) : null;
+            if (errEl) {
+                errEl.classList.remove('visible');
+                errEl.textContent = '';
+            }
+        };
+        el.addEventListener('input', cleanInPlace);
+        el.addEventListener('blur', () => {
+            el.value = sanitizePlainText(el.value, opts);
+        });
+    }
+
+    attachLiveFieldSanitizer(document.getElementById('inqFullName'), { maxLen: 120 });
+    attachLiveFieldSanitizer(document.getElementById('inqPhone'), { maxLen: 20, stripFormulaLead: true });
+    attachLiveFieldSanitizer(document.getElementById('inqEmail'), { maxLen: 254 });
+    attachLiveFieldSanitizer(document.getElementById('inqMessage'), { maxLen: 2000, allowNewlines: true });
 
     function showFormError(feedback, fieldEl, message) {
         if (fieldEl) {
             fieldEl.classList.add('input-invalid');
+            const errId = fieldEl.getAttribute('aria-describedby');
+            const errEl = errId ? document.getElementById(errId) : null;
+            if (errEl) {
+                errEl.textContent = message;
+                errEl.classList.add('visible');
+            }
             fieldEl.focus();
         }
         if (feedback) {
@@ -823,16 +870,17 @@
         const feedback = document.getElementById('formFeedback');
         const originalText = btn.innerHTML;
 
-        form.querySelectorAll('.input-invalid').forEach(el => el.classList.remove('input-invalid'));
+        clearFieldErrors(form);
         if (feedback) {
             feedback.style.display = 'none';
             feedback.innerHTML = '';
         }
 
-        // Silent honeypot drop for automated bots
+        // Silent honeypot & ultra-fast bot-dwell drop (< 800ms after render)
         const honeypotEl = form.querySelector('[name="website"]');
-        if (honeypotEl && honeypotEl.value.trim() !== '') {
+        if ((honeypotEl && honeypotEl.value.trim() !== '') || (Date.now() - formLoadedAt < 800)) {
             form.reset();
+            if (msgCountEl) msgCountEl.textContent = '0 / 2000';
             return;
         }
 
@@ -854,6 +902,7 @@
         const fullName = sanitizePlainText(fullNameEl ? fullNameEl.value : '', { maxLen: 120 });
         const phoneRaw = sanitizePlainText(phoneEl ? phoneEl.value : '', { maxLen: 20 });
         const phoneDigits = phoneRaw.replace(/[\s\-().]/g, '');
+        const phoneNumericOnly = phoneDigits.replace(/^\+/, '');
         const email = sanitizePlainText(emailEl ? emailEl.value : '', { maxLen: 254 }).toLowerCase();
         const celebrationType = celebrationEl ? celebrationEl.value.trim() : '';
         const estimatedGuests = guestsEl ? guestsEl.value.trim() : '';
@@ -864,11 +913,11 @@
             showFormError(feedback, fullNameEl, 'Please enter your full name using 2 to 120 letters.');
             return;
         }
-        if (!/^\+?[0-9]{7,15}$/.test(phoneDigits)) {
+        if (!/^\+?[0-9]{7,15}$/.test(phoneDigits) || /^(\d)\1{6,}$/.test(phoneNumericOnly)) {
             showFormError(feedback, phoneEl, 'Please enter a valid 7 to 15 digit phone or WhatsApp number.');
             return;
         }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.includes('..')) {
             showFormError(feedback, emailEl, 'Please enter a valid email address.');
             return;
         }
@@ -881,8 +930,8 @@
             return;
         }
         const todayIso = new Date().toISOString().split('T')[0];
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || preferredDate < todayIso) {
-            showFormError(feedback, dateEl, 'Please choose today or a future celebration date.');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || preferredDate < todayIso || preferredDate > '2031-12-31') {
+            showFormError(feedback, dateEl, 'Please choose today or an upcoming celebration date.');
             return;
         }
 

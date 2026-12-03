@@ -238,6 +238,31 @@
     box-shadow: 0 0 0 3px rgba(180, 60, 60, 0.14) !important;
 }
 
+.field-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.field-group input,
+.field-group select,
+.field-group textarea {
+    margin-bottom: 0 !important;
+}
+
+.field-error-msg {
+    display: none;
+    font-size: 0.76rem;
+    color: #9e2a2b;
+    margin-top: 0.35rem;
+    padding-left: 0.25rem;
+    line-height: 1.35;
+}
+
+.field-error-msg.visible {
+    display: block;
+}
+
 .quick-chips-group {
     margin-bottom: 1.25rem;
 }

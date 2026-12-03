@@ -838,30 +838,48 @@
                         </div>
 
                         <div class="form-row">
-                            <input type="text" name="fullName" id="inqFullName" placeholder="Your Full Name *" minlength="2" maxlength="120" autocomplete="name" pattern="^[A-Za-z\u0900-\u097F\s.'-]{2,120}$" title="Please enter a valid name (2–120 letters)" required>
-                            <input type="tel" name="phone" id="inqPhone" placeholder="Mobile Phone / WhatsApp *" minlength="7" maxlength="20" inputmode="tel" autocomplete="tel" pattern="^\+?[0-9\s\-\(\)]{7,20}$" title="Enter 7 to 15 digits (optional + country code)" required>
+                            <div class="field-group">
+                                <input type="text" name="fullName" id="inqFullName" placeholder="Your Full Name *" minlength="2" maxlength="120" autocomplete="name" pattern="^[A-Za-z\u0900-\u097F\s.'-]{2,120}$" title="Please enter a valid name (2–120 letters)" aria-describedby="errFullName" required>
+                                <span class="field-error-msg" id="errFullName" role="status"></span>
+                            </div>
+                            <div class="field-group">
+                                <input type="tel" name="phone" id="inqPhone" placeholder="Mobile Phone / WhatsApp *" minlength="7" maxlength="20" inputmode="tel" autocomplete="tel" pattern="^\+?[0-9\s\-\(\)]{7,20}$" title="Enter 7 to 15 digits (optional + country code)" aria-describedby="errPhone" required>
+                                <span class="field-error-msg" id="errPhone" role="status"></span>
+                            </div>
                         </div>
                         
                         <div class="form-row">
-                            <input type="email" name="email" id="inqEmail" placeholder="Email Address *" maxlength="254" autocomplete="email" inputmode="email" required>
-                            <select name="celebrationType" id="inqCelebrationType" required>
-                                <option value="">Celebration Type *</option>
-                                <option value="Grand Wedding & Reception">Grand Wedding & Reception</option>
-                                <option value="Pre-Wedding Function (Sangeet / Haldi / Mehndi)">Pre-Wedding Function (Sangeet / Haldi / Mehndi)</option>
-                                <option value="Milestone Anniversary (Silver / Golden Jubilee)">Milestone Anniversary (Silver / Golden Jubilee)</option>
-                                <option value="Roka / Engagement Ceremony">Roka / Engagement Ceremony</option>
-                                <option value="Other Family Milestone">Other Family Milestone</option>
-                            </select>
+                            <div class="field-group">
+                                <input type="email" name="email" id="inqEmail" placeholder="Email Address *" maxlength="254" autocomplete="email" inputmode="email" aria-describedby="errEmail" required>
+                                <span class="field-error-msg" id="errEmail" role="status"></span>
+                            </div>
+                            <div class="field-group">
+                                <select name="celebrationType" id="inqCelebrationType" aria-describedby="errCelebrationType" required>
+                                    <option value="">Celebration Type *</option>
+                                    <option value="Grand Wedding & Reception">Grand Wedding & Reception</option>
+                                    <option value="Pre-Wedding Function (Sangeet / Haldi / Mehndi)">Pre-Wedding Function (Sangeet / Haldi / Mehndi)</option>
+                                    <option value="Milestone Anniversary (Silver / Golden Jubilee)">Milestone Anniversary (Silver / Golden Jubilee)</option>
+                                    <option value="Roka / Engagement Ceremony">Roka / Engagement Ceremony</option>
+                                    <option value="Other Family Milestone">Other Family Milestone</option>
+                                </select>
+                                <span class="field-error-msg" id="errCelebrationType" role="status"></span>
+                            </div>
                         </div>
 
                         <div class="form-row">
-                            <select name="estimatedGuests" id="inqEstimatedGuests" required>
-                                <option value="">Estimated Guest Count *</option>
-                                <option value="Intimate (100 – 300 Guests)">Intimate (100 – 300 Guests)</option>
-                                <option value="Medium (300 – 600 Guests)">Medium (300 – 600 Guests)</option>
-                                <option value="Grand Gala (600 – 1,200+ Guests)">Grand Gala (600 – 1,200+ Guests)</option>
-                            </select>
-                            <input type="date" name="preferredDate" id="inqPreferredDate" placeholder="Preferred Date" min="2026-11-29" max="2030-12-31" required>
+                            <div class="field-group">
+                                <select name="estimatedGuests" id="inqEstimatedGuests" aria-describedby="errEstimatedGuests" required>
+                                    <option value="">Estimated Guest Count *</option>
+                                    <option value="Intimate (100 – 300 Guests)">Intimate (100 – 300 Guests)</option>
+                                    <option value="Medium (300 – 600 Guests)">Medium (300 – 600 Guests)</option>
+                                    <option value="Grand Gala (600 – 1,200+ Guests)">Grand Gala (600 – 1,200+ Guests)</option>
+                                </select>
+                                <span class="field-error-msg" id="errEstimatedGuests" role="status"></span>
+                            </div>
+                            <div class="field-group">
+                                <input type="date" name="preferredDate" id="inqPreferredDate" placeholder="Preferred Date" min="2026-11-29" max="2030-12-31" aria-describedby="errPreferredDate" required>
+                                <span class="field-error-msg" id="errPreferredDate" role="status"></span>
+                            </div>
                         </div>
 
                         <div class="estimator-live-pill" id="estimatorLivePill" style="background:rgba(200,168,130,0.12);border:1px solid rgba(200,168,130,0.3);border-radius:10px;padding:12px 16px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;">
@@ -869,7 +887,10 @@
                             <strong id="liveBudgetQuote" style="font-size:1.1rem;color:var(--gold);font-family:var(--font-heading);">₹3,50,000+</strong>
                         </div>
 
-                        <textarea name="message" id="inqMessage" maxlength="2000" placeholder="Tell us about your family's vision, custom traditions, or dietary requirements..."></textarea>
+                        <div class="field-group">
+                            <textarea name="message" id="inqMessage" maxlength="2000" aria-describedby="errMessage" placeholder="Tell us about your family's vision, custom traditions, or dietary requirements..."></textarea>
+                            <span class="field-error-msg" id="errMessage" role="status"></span>
+                        </div>
                         <div class="form-meta-row">
                             <span class="form-security-note"><i class="fas fa-shield-alt" aria-hidden="true"></i> Protected inquiry form · Zero spam</span>
                             <span class="form-char-count" id="inqMsgCount">0 / 2000</span>
