@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
@@ -39,13 +39,16 @@ async def get_venues(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{slug}", response_model=VenueResponseDTO, summary="Get Venue Details by Slug")
-async def get_venue_by_slug(slug: str, db: AsyncSession = Depends(get_db)):
+async def get_venue_by_slug(
+    slug: str = Path(..., min_length=2, max_length=120, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$"),
+    db: AsyncSession = Depends(get_db),
+):
     """Retrieves full specification for a specific venue by slug."""
     res = await db.execute(select(Venue).where(Venue.slug == slug, Venue.is_active == True))
     venue = res.scalars().first()
     if not venue:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Venue '{slug}' was not found."
+            detail="Requested venue was not found."
         )
     return serialize_venue(venue)

@@ -158,3 +158,37 @@ async def test_inquiry_input_security_validation():
         # 4. Invalid availability date format must be rejected (422)
         avail_res = await client.get("/api/v1/availability/check", params={"date": "invalid-date", "guests": "grand"})
         assert avail_res.status_code == 422
+
+        # 5. CSV / Formula injection in message must be rejected (422)
+        formula_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "message": "=CMD|' /C calc'!A0"
+        })
+        assert formula_res.status_code == 422
+
+        # 6. Repeated-digit fake phone must be rejected (422)
+        fake_phone_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "phone": "9999999999"
+        })
+        assert fake_phone_res.status_code == 422
+
+        # 7. Unallowlisted celebration type must be rejected (422)
+        bad_type_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "celebration_type": "Arbitrary Unlisted Event"
+        })
+        assert bad_type_res.status_code == 422
+
+        # 8. Malicious slug on venues/blog must be rejected (422)
+        bad_slug_res = await client.get("/api/v1/venues/../../etc/passwd")
+        assert bad_slug_res.status_code in (404, 422)
+        bad_slug_chars = await client.get("/api/v1/blog/<script>")
+        assert bad_slug_chars.status_code == 422
+
+        # 9. Oversized payload (>16 KB) must be rejected with 413
+        oversized_res = await client.post("/api/v1/inquiries", json={
+            **base_payload,
+            "message": "A" * 20000
+        })
+        assert oversized_res.status_code == 413

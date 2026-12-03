@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
@@ -19,13 +19,16 @@ async def get_blog_posts(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{slug}", response_model=BlogPostResponseDTO, summary="Get Article by Slug")
-async def get_blog_post_by_slug(slug: str, db: AsyncSession = Depends(get_db)):
+async def get_blog_post_by_slug(
+    slug: str = Path(..., min_length=2, max_length=120, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$"),
+    db: AsyncSession = Depends(get_db),
+):
     """Retrieves full article content and metadata."""
     res = await db.execute(select(BlogPost).where(BlogPost.slug == slug))
     post = res.scalars().first()
     if not post:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Article '{slug}' was not found."
+            detail="Requested article was not found."
         )
     return post

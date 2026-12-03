@@ -10,6 +10,7 @@ from backend.app.schemas.contracts import (
     TestimonialCreateDTO,
     TestimonialResponseDTO,
 )
+from backend.app.services.rate_limiter import testimonial_rate_limiter
 
 router = APIRouter(prefix="/testimonials", tags=["Family Love Letters & Testimonials"])
 
@@ -23,7 +24,13 @@ async def get_testimonials(db: AsyncSession = Depends(get_db)):
     return list(res.scalars().all())
 
 
-@router.post("", response_model=TestimonialResponseDTO, status_code=status.HTTP_201_CREATED, summary="Submit Family Review")
+@router.post(
+    "",
+    response_model=TestimonialResponseDTO,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(testimonial_rate_limiter)],
+    summary="Submit Family Review",
+)
 async def submit_testimonial(payload: TestimonialCreateDTO, db: AsyncSession = Depends(get_db)):
     """Allows celebration guests to submit feedback and love letters."""
     testimonial = Testimonial(
