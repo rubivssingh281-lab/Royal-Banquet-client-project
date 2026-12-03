@@ -53,6 +53,40 @@ app = FastAPI(
     openapi_url="/api/v1/openapi.json",
 )
 
+MAX_API_BODY_BYTES = 16 * 1024  # 16 KB cap for JSON form/API submissions
+
+
+@app.middleware("http")
+async def enforce_api_body_limit(request: Request, call_next):
+    """Rejects oversized JSON payloads on mutating API routes to prevent memory DoS."""
+    if request.method in {"POST", "PUT", "PATCH"} and request.url.path.startswith("/api/"):
+        content_length = request.headers.get("content-length")
+        if content_length is not None:
+            try:
+                if int(content_length) > MAX_API_BODY_BYTES:
+                    problem = ProblemDetail(
+                        type="https://theroyalbanquetpalace.com/errors/payload-too-large",
+                        title="Payload Too Large",
+                        status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        detail="Request payload exceeds the maximum allowed size of 16 KB.",
+                        instance=str(request.url.path),
+                    ).model_dump()
+                    return JSONResponse(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, content=problem)
+            except ValueError:
+                pass
+        body = await request.body()
+        if len(body) > MAX_API_BODY_BYTES:
+            problem = ProblemDetail(
+                type="https://theroyalbanquetpalace.com/errors/payload-too-large",
+                title="Payload Too Large",
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="Request payload exceeds the maximum allowed size of 16 KB.",
+                instance=str(request.url.path),
+            ).model_dump()
+            return JSONResponse(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, content=problem)
+    return await call_next(request)
+
+
 # ─── SECURITY HEADERS & CORS CONFIGURATION ─────────────────────────────────
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
@@ -66,6 +100,19 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if not request.url.path.startswith(("/docs", "/redoc", "/api/v1/openapi.json")):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://unpkg.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; "
+            "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'; "
+            "frame-ancestors 'none'"
+        )
     if not settings.DEBUG:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response

@@ -6,19 +6,40 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
-_CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200d\ufeff\u202a-\u202e\u2066-\u2069]")
 _UNSAFE_HTML_RE = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>|[<>]|(?:javascript|vbscript|data):", re.IGNORECASE)
+_FORMULA_LEAD_RE = re.compile(r"^[=@\t\r]")
 _NAME_RE = re.compile(r"^[A-Za-z\u0900-\u097F\s.'-]{2,120}$")
+_REPEATED_DIGITS_RE = re.compile(r"^(\d)\1{6,}$")
+
+ALLOWED_CELEBRATION_TYPES = {
+    "Grand Wedding & Reception",
+    "Pre-Wedding Function (Sangeet / Haldi / Mehndi)",
+    "Milestone Anniversary (Silver / Golden Jubilee)",
+    "Roka / Engagement Ceremony",
+    "Other Family Milestone",
+}
+
+ALLOWED_GUEST_TIERS = {
+    "Intimate (100 – 300 Guests)",
+    "Intimate (100 - 300 Guests)",
+    "Medium (300 – 600 Guests)",
+    "Medium (300 - 600 Guests)",
+    "Grand Gala (600 – 1,200+ Guests)",
+    "Grand Gala (600 - 1,200+ Guests)",
+}
 
 
-def sanitize_plain_text(value: str, *, allow_newlines: bool = False) -> str:
-    """Strips control chars and rejects HTML/script injection payloads."""
+def sanitize_plain_text(value: str, *, allow_newlines: bool = False, forbid_formula: bool = True) -> str:
+    """Strips invisible/control chars and rejects HTML/script or CSV formula injection payloads."""
     cleaned = _CONTROL_CHAR_RE.sub("", value)
     if not allow_newlines:
         cleaned = re.sub(r"[\r\n]+", " ", cleaned)
     cleaned = cleaned.strip()
     if _UNSAFE_HTML_RE.search(cleaned):
         raise ValueError("Input contains disallowed HTML or script characters.")
+    if forbid_formula and _FORMULA_LEAD_RE.search(cleaned):
+        raise ValueError("Input cannot begin with formula or control characters.")
     return cleaned
 
 
@@ -63,8 +84,9 @@ class InquiryCreateDTO(BaseModel):
     def validate_phone(cls, v: str) -> str:
         cleaned_text = sanitize_plain_text(v)
         cleaned = re.sub(r"[\s\-\(\)\.]", "", cleaned_text)
-        if not re.match(r"^\+?[0-9]{7,15}$", cleaned):
-            raise ValueError("Phone number must contain between 7 and 15 digits, optionally prefixed with '+'")
+        digits_only = cleaned.lstrip("+")
+        if not re.match(r"^\+?[0-9]{7,15}$", cleaned) or _REPEATED_DIGITS_RE.match(digits_only):
+            raise ValueError("Phone number must contain 7 to 15 valid digits, optionally prefixed with '+'")
         return cleaned_text
 
     @field_validator("email")
@@ -72,10 +94,21 @@ class InquiryCreateDTO(BaseModel):
     def normalize_email(cls, v: EmailStr) -> str:
         return str(v).strip().lower()
 
-    @field_validator("celebration_type", "estimated_guests")
+    @field_validator("celebration_type")
     @classmethod
-    def validate_selection_fields(cls, v: str) -> str:
-        return sanitize_plain_text(v)
+    def validate_celebration_type(cls, v: str) -> str:
+        cleaned = sanitize_plain_text(v)
+        if cleaned not in ALLOWED_CELEBRATION_TYPES:
+            raise ValueError("Unsupported celebration type selected.")
+        return cleaned
+
+    @field_validator("estimated_guests")
+    @classmethod
+    def validate_estimated_guests(cls, v: str) -> str:
+        cleaned = sanitize_plain_text(v)
+        if cleaned not in ALLOWED_GUEST_TIERS:
+            raise ValueError("Unsupported estimated guest tier selected.")
+        return cleaned
 
     @field_validator("preferred_date")
     @classmethod

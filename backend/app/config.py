@@ -45,13 +45,14 @@ class Settings(BaseSettings):
     DEFAULT_ADMIN_USERNAME: str = "admin@theroyalbanquetpalace.com"
     DEFAULT_ADMIN_PASSWORD: str = "RoyalDwarka2026!"
 
-    # CORS Allow Origins
+    # CORS Allow Origins (explicit allowlist; never combine "*" with allow_credentials=True)
     CORS_ORIGINS: List[str] = [
         "http://localhost:8000",
         "http://127.0.0.1:8000",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
-        "*"
+        "https://theroyalbanquetpalace.com",
+        "https://www.theroyalbanquetpalace.com"
     ]
 
 
