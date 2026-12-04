@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.config import get_settings
 from backend.app.database import async_session_factory, init_db
@@ -56,35 +57,70 @@ app = FastAPI(
 MAX_API_BODY_BYTES = 16 * 1024  # 16 KB cap for JSON form/API submissions
 
 
-@app.middleware("http")
-async def enforce_api_body_limit(request: Request, call_next):
-    """Rejects oversized JSON payloads on mutating API routes to prevent memory DoS."""
-    if request.method in {"POST", "PUT", "PATCH"} and request.url.path.startswith("/api/"):
-        content_length = request.headers.get("content-length")
+class RequestBodyTooLarge(Exception):
+    pass
+
+
+class ApiBodyLimitMiddleware:
+    def __init__(self, app: ASGIApp, max_body_bytes: int):
+        self.app = app
+        self.max_body_bytes = max_body_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] != "http"
+            or scope["method"] not in {"POST", "PUT", "PATCH"}
+            or not scope["path"].startswith("/api/")
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        content_length = next(
+            (value.decode("latin-1") for name, value in scope["headers"] if name == b"content-length"),
+            None,
+        )
         if content_length is not None:
             try:
-                if int(content_length) > MAX_API_BODY_BYTES:
-                    problem = ProblemDetail(
-                        type="https://theroyalbanquetpalace.com/errors/payload-too-large",
-                        title="Payload Too Large",
-                        status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                        detail="Request payload exceeds the maximum allowed size of 16 KB.",
-                        instance=str(request.url.path),
-                    ).model_dump()
-                    return JSONResponse(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, content=problem)
+                if int(content_length) > self.max_body_bytes:
+                    await self._send_payload_too_large(scope, receive, send)
+                    return
             except ValueError:
                 pass
-        body = await request.body()
-        if len(body) > MAX_API_BODY_BYTES:
-            problem = ProblemDetail(
-                type="https://theroyalbanquetpalace.com/errors/payload-too-large",
-                title="Payload Too Large",
-                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail="Request payload exceeds the maximum allowed size of 16 KB.",
-                instance=str(request.url.path),
-            ).model_dump()
-            return JSONResponse(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, content=problem)
-    return await call_next(request)
+
+        body_bytes = 0
+
+        async def limited_receive() -> Message:
+            nonlocal body_bytes
+            message = await receive()
+            if message["type"] == "http.request":
+                body_bytes += len(message.get("body", b""))
+                if body_bytes > self.max_body_bytes:
+                    raise RequestBodyTooLarge
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except RequestBodyTooLarge:
+            await self._send_payload_too_large(scope, receive, send)
+
+    async def _send_payload_too_large(
+        self, scope: Scope, receive: Receive, send: Send
+    ) -> None:
+        problem = ProblemDetail(
+            type="https://theroyalbanquetpalace.com/errors/payload-too-large",
+            title="Payload Too Large",
+            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Request payload exceeds the maximum allowed size of {self.max_body_bytes // 1024} KB.",
+            instance=scope["path"],
+        ).model_dump()
+        response = JSONResponse(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            content=problem,
+        )
+        await response(scope, receive, send)
+
+
+app.add_middleware(ApiBodyLimitMiddleware, max_body_bytes=MAX_API_BODY_BYTES)
 
 
 # ─── SECURITY HEADERS & CORS CONFIGURATION ─────────────────────────────────

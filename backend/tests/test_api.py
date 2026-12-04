@@ -207,3 +207,20 @@ async def test_inquiry_input_security_validation():
             "message": "A" * 20000
         })
         assert oversized_res.status_code == 413
+
+
+@pytest.mark.asyncio
+async def test_streaming_inquiry_body_limit_without_content_length():
+    async def oversized_body():
+        yield b'{"message":"'
+        yield b"A" * 20000
+        yield b'"}'
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/api/v1/inquiries",
+            content=oversized_body(),
+            headers={"Content-Type": "application/json"},
+        )
+    assert response.status_code == 413
