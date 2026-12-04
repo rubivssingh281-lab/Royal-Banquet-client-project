@@ -3,13 +3,16 @@ from __future__ import annotations
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 
-from backend.app.config import get_settings
 from backend.app.database import async_session_factory, init_db
 from backend.app.main import app
+from backend.app.models.entities import AdminUser
 from backend.app.seed import seed_data
+from backend.app.services.auth_service import get_password_hash
 
-settings = get_settings()
+TEST_ADMIN_EMAIL = "test-admin@example.com"
+TEST_ADMIN_PASSWORD = "only-for-automated-tests"
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -18,6 +21,18 @@ async def setup_test_db():
     await init_db()
     async with async_session_factory() as session:
         await seed_data(session)
+        existing_admin = await session.execute(
+            select(AdminUser).where(AdminUser.email == TEST_ADMIN_EMAIL)
+        )
+        if not existing_admin.scalars().first():
+            session.add(AdminUser(
+                email=TEST_ADMIN_EMAIL,
+                hashed_password=get_password_hash(TEST_ADMIN_PASSWORD),
+                full_name="Automated Test Admin",
+                role="superadmin",
+                is_active=True,
+            ))
+            await session.commit()
 
 
 @pytest.mark.asyncio
@@ -102,8 +117,8 @@ async def test_admin_auth_and_protected_stats():
         login_res = await client.post(
             "/api/v1/auth/login",
             json={
-                "username": settings.DEFAULT_ADMIN_USERNAME,
-                "password": settings.DEFAULT_ADMIN_PASSWORD
+                "username": TEST_ADMIN_EMAIL,
+                "password": TEST_ADMIN_PASSWORD
             }
         )
         assert login_res.status_code == 200

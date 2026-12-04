@@ -105,8 +105,9 @@ A luxury editorial web application and high-performance backend for **The Royal 
    - **Alternative ReDoc**: `http://localhost:8000/redoc`
 
 Default Concierge Admin Credentials:
-- **Username**: `admin@theroyalbanquetpalace.com`
-- **Password**: `RoyalDwarka2026!`
+- Set `DEFAULT_ADMIN_USERNAME` and a strong `DEFAULT_ADMIN_PASSWORD` in the deployment environment to provision the initial admin account.
+- No admin account is created when `DEFAULT_ADMIN_PASSWORD` is unset.
+- Set a unique `SECRET_KEY` (at least 32 bytes) and `DEBUG=false` when `ENVIRONMENT=production`. Never commit these values or put production credentials in source control.
 
 ---
 

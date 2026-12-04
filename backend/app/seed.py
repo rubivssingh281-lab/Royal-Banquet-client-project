@@ -176,18 +176,19 @@ async def seed_data(session: AsyncSession) -> None:
         session.add_all([b1, b2, b3])
 
     # 4. Default Admin User Seeding
-    res_admin = await session.execute(
-        select(AdminUser).where(AdminUser.email == settings.DEFAULT_ADMIN_USERNAME)
-    )
-    if not res_admin.scalars().first():
-        admin = AdminUser(
-            email=settings.DEFAULT_ADMIN_USERNAME,
-            hashed_password=get_password_hash(settings.DEFAULT_ADMIN_PASSWORD),
-            full_name="Grand Director of Hospitality",
-            role="superadmin",
-            is_active=True
+    if settings.DEFAULT_ADMIN_PASSWORD:
+        res_admin = await session.execute(
+            select(AdminUser).where(AdminUser.email == settings.DEFAULT_ADMIN_USERNAME)
         )
-        session.add(admin)
+        if not res_admin.scalars().first():
+            admin = AdminUser(
+                email=settings.DEFAULT_ADMIN_USERNAME,
+                hashed_password=get_password_hash(settings.DEFAULT_ADMIN_PASSWORD),
+                full_name="Grand Director of Hospitality",
+                role="superadmin",
+                is_active=True
+            )
+            session.add(admin)
 
     # 5. Sample Inquiry to showcase the CRM workflow
     res_inq = await session.execute(select(Inquiry))

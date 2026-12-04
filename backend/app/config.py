@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import os
+import secrets
 from functools import lru_cache
-from typing import List
-from pydantic import Field
+from typing import List, Optional
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,7 +35,7 @@ class Settings(BaseSettings):
 
     # Security & JWT Auth
     SECRET_KEY: str = Field(
-        default="royal_banquet_super_secure_jwt_secret_key_dwarka_2026_palace",
+        default_factory=lambda: secrets.token_urlsafe(32),
         description="HMAC secret key for signing admin authentication tokens"
     )
     ALGORITHM: str = "HS256"
@@ -43,7 +43,7 @@ class Settings(BaseSettings):
 
     # Default Admin Credentials for initial seeding
     DEFAULT_ADMIN_USERNAME: str = "admin@theroyalbanquetpalace.com"
-    DEFAULT_ADMIN_PASSWORD: str = "RoyalDwarka2026!"
+    DEFAULT_ADMIN_PASSWORD: Optional[str] = None
 
     # CORS Allow Origins (explicit allowlist; never combine "*" with allow_credentials=True)
     CORS_ORIGINS: List[str] = [
@@ -54,6 +54,15 @@ class Settings(BaseSettings):
         "https://theroyalbanquetpalace.com",
         "https://www.theroyalbanquetpalace.com"
     ]
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.ENVIRONMENT.lower() == "production":
+            if self.DEBUG:
+                raise ValueError("DEBUG must be false in production.")
+            if len(self.SECRET_KEY.encode("utf-8")) < 32:
+                raise ValueError("SECRET_KEY must be at least 32 bytes in production.")
+        return self
 
 
 @lru_cache()
