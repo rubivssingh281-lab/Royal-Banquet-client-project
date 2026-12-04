@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import hashlib
-import hmac
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
+from passlib.context import CryptContext
+from passlib.exc import UnknownHashError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.config import get_settings
@@ -16,34 +16,22 @@ from backend.app.models.entities import AdminUser
 
 logger = logging.getLogger("auth_service")
 settings = get_settings()
+password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """
-    Verifies plain password against hashed password.
-    Enforces constant-time comparison to prevent timing side-channel attacks.
-    Plaintext password equivalence check is strictly prohibited.
-    """
+    """Verifies a password against its bcrypt hash."""
     try:
-        from passlib.context import CryptContext
-        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-        return pwd_context.verify(plain_password, hashed_password)
-    except Exception:
-        # Fallback comparison using SHA-256 with constant-time equality
-        computed = hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
-        return hmac.compare_digest(computed, hashed_password)
+        return password_context.verify(plain_password, hashed_password)
+    except (UnknownHashError, ValueError, TypeError):
+        return False
 
 
 def get_password_hash(password: str) -> str:
-    """Hashes password using bcrypt with salt or SHA-256 fallback."""
-    try:
-        from passlib.context import CryptContext
-        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-        return pwd_context.hash(password)
-    except Exception:
-        return hashlib.sha256(password.encode("utf-8")).hexdigest()
+    """Hashes a password with bcrypt."""
+    return password_context.hash(password)
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
@@ -77,7 +65,8 @@ def decode_access_token(token: str) -> Optional[dict]:
             token,
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
-            options={"require_exp": True}
+            issuer="royal-banquet-auth-service",
+            options={"require_exp": True, "require_iat": True, "require_iss": True}
         )
         return payload
     except JWTError as e:

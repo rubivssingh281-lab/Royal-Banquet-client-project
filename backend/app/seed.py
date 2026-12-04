@@ -13,19 +13,9 @@ from backend.app.models.entities import (
     Testimonial,
     Venue,
 )
+from backend.app.services.auth_service import get_password_hash
 
 settings = get_settings()
-
-
-def get_password_hash(password: str) -> str:
-    """Hashes password using passlib/bcrypt with fallback if passlib is missing."""
-    try:
-        from passlib.context import CryptContext
-        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-        return pwd_context.hash(password)
-    except Exception:
-        import hashlib
-        return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
 
 async def seed_data(session: AsyncSession) -> None:
