@@ -3,8 +3,10 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 from jose import jwt
+from starlette.requests import Request
 
 from backend.app.config import Settings, get_settings
+from backend.app.services.rate_limiter import InMemoryRateLimiter
 from backend.app.services.auth_service import (
     create_access_token,
     decode_access_token,
@@ -57,3 +59,23 @@ def test_jwt_requires_expiration_issued_at_and_issuer():
     )
     assert decode_access_token(missing_issuer) is None
     assert decode_access_token(missing_issued_at) is None
+
+
+def test_rate_limiter_ignores_untrusted_forwarded_ip_headers():
+    limiter = InMemoryRateLimiter(requests_limit=5)
+    request = Request({
+        "type": "http",
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "headers": [(b"x-forwarded-for", b"203.0.113.42")],
+        "client": ("192.0.2.10", 1234),
+    })
+    assert limiter._get_client_ip(request) == "192.0.2.10"
+
+    request_without_peer = Request({
+        "type": "http",
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "headers": [(b"x-forwarded-for", b"203.0.113.42")],
+    })
+    assert limiter._get_client_ip(request_without_peer) == "unknown"

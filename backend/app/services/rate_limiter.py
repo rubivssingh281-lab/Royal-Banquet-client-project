@@ -22,10 +22,7 @@ class InMemoryRateLimiter:
     def _get_client_ip(self, request: Request) -> str:
         if request.client and request.client.host:
             return request.client.host
-        forwarded = request.headers.get("x-forwarded-for")
-        if forwarded:
-            return forwarded.split(",")[0].strip()[:64]
-        return "127.0.0.1"
+        return "unknown"
 
     def _prune_stale_keys(self, window_start: float) -> None:
         if len(self._history) <= self.max_tracked_ips:
