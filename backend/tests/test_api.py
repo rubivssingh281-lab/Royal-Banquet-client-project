@@ -122,6 +122,8 @@ async def test_admin_auth_and_protected_stats():
             }
         )
         assert login_res.status_code == 200
+        assert login_res.headers["cache-control"] == "no-store"
+        assert login_res.headers["pragma"] == "no-cache"
         token = login_res.json()["access_token"]
         assert token is not None
 
