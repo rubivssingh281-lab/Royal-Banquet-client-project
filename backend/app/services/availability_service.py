@@ -99,3 +99,54 @@ class AvailabilityService:
             }
             for b in bookings
         ]
+
+    @staticmethod
+    def estimate_quote(
+        celebration_type: str,
+        guest_tier: str,
+        season: str = "standard",
+    ) -> Dict[str, Any]:
+        """Computes an authoritative server-side package range in INR."""
+        base_per_guest = 2200
+        lower_type = celebration_type.lower()
+        if "wedding" in lower_type:
+            base_per_guest = 2600
+        elif "roka" in lower_type or "engagement" in lower_type:
+            base_per_guest = 2400
+        elif "anniversary" in lower_type:
+            base_per_guest = 2000
+
+        lower_tier = guest_tier.lower()
+        if "grand" in lower_tier or "600" in lower_tier or "1,200" in lower_tier:
+            guests_mid = 850
+            venue_name = "The Royal Palace (Grand Ballroom)"
+            tier_label = "Grand Gala (600 – 1,200+ Guests)"
+        elif "intimate" in lower_tier or "100" in lower_tier:
+            guests_mid = 200
+            venue_name = "The Royal Banquet (Intimate Ballroom)"
+            tier_label = "Intimate (100 – 300 Guests)"
+        else:
+            guests_mid = 450
+            venue_name = "The Royal Banquet (Main Ballroom)"
+            tier_label = "Medium (300 – 600 Guests)"
+
+        season_factor = 1.15 if season == "peak" else 1.0
+        raw_min = int((base_per_guest * guests_mid + 65000) * season_factor)
+        est_min = round(raw_min / 5000) * 5000
+        est_max = round((est_min * 1.25) / 5000) * 5000
+
+        return {
+            "celebration_type": celebration_type,
+            "guest_tier": tier_label,
+            "season": season,
+            "recommended_venue": venue_name,
+            "estimated_min_inr": est_min,
+            "estimated_max_inr": est_max,
+            "formatted_range": f"₹{est_min:,} – ₹{est_max:,}",
+            "included_highlights": [
+                "100% step-free elder access & elevator transitions",
+                "Private climate-controlled bridal & family suite",
+                "Dedicated family concierge & valet parking",
+                "Pure vegetarian, Jain & multi-cuisine kitchen options",
+            ],
+        }

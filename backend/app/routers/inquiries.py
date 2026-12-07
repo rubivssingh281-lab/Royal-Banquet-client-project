@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
 from backend.app.models.entities import AdminUser
@@ -84,6 +84,28 @@ async def get_inquiry_stats(
 ):
     """Returns real-time pipeline counts for pending, contacted, and confirmed leads."""
     return await InquiryService.get_stats(db)
+
+
+@router.get(
+    "/export",
+    summary="Export Inquiries as Formula-Safe CSV (Admin Concierge Only)",
+)
+async def export_inquiries_csv(
+    status_filter: Optional[str] = Query(
+        None,
+        alias="status",
+        pattern="^(pending|contacted|confirmed|cancelled)$",
+    ),
+    current_admin: AdminUser = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Downloads inquiries as RFC 4180 CSV with formula-injection neutralization."""
+    csv_body = await InquiryService.export_csv(db, status=status_filter)
+    return Response(
+        content=csv_body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=royal_banquet_inquiries.csv"},
+    )
 
 
 @router.patch(

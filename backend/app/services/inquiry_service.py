@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 from typing import Dict, List, Optional
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -105,3 +107,45 @@ class InquiryService:
             total += count_val
         stats["total"] = total
         return stats
+
+    @staticmethod
+    def _safe_csv_cell(value: Optional[str]) -> str:
+        """Neutralizes spreadsheet formula injection on CSV export."""
+        text = "" if value is None else str(value)
+        if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return "'" + text
+        return text
+
+    @staticmethod
+    async def export_csv(
+        db: AsyncSession,
+        status: Optional[str] = None,
+    ) -> str:
+        """Exports inquiries as formula-safe RFC 4180 CSV."""
+        inquiries = await InquiryService.list_inquiries(db, status=status, limit=100, offset=0)
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow([
+            "ID",
+            "Full Name",
+            "Phone",
+            "Email",
+            "Celebration Type",
+            "Estimated Guests",
+            "Preferred Date",
+            "Status",
+            "Created At",
+        ])
+        for item in inquiries:
+            writer.writerow([
+                item.id,
+                InquiryService._safe_csv_cell(item.full_name),
+                InquiryService._safe_csv_cell(item.phone),
+                InquiryService._safe_csv_cell(item.email),
+                InquiryService._safe_csv_cell(item.celebration_type),
+                InquiryService._safe_csv_cell(item.estimated_guests),
+                InquiryService._safe_csv_cell(item.preferred_date),
+                InquiryService._safe_csv_cell(item.status),
+                item.created_at.isoformat() if item.created_at else "",
+            ])
+        return buf.getvalue()

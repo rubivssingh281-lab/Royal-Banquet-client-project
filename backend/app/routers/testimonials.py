@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 from typing import List
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
-from backend.app.models.entities import Testimonial
+from backend.app.models.entities import AdminUser, Testimonial
 from backend.app.schemas.contracts import (
     TestimonialCreateDTO,
     TestimonialResponseDTO,
 )
+from backend.app.services.auth_service import get_current_admin
 from backend.app.services.rate_limiter import testimonial_rate_limiter
 
 router = APIRouter(prefix="/testimonials", tags=["Family Love Letters & Testimonials"])
@@ -41,6 +42,31 @@ async def submit_testimonial(payload: TestimonialCreateDTO, db: AsyncSession = D
         is_approved=False  # Requires admin moderation to prevent stored XSS and content defacement
     )
     db.add(testimonial)
+    await db.commit()
+    await db.refresh(testimonial)
+    return testimonial
+
+
+@router.patch(
+    "/{testimonial_id}/approve",
+    response_model=TestimonialResponseDTO,
+    summary="Approve or Hide a Family Testimonial (Admin Concierge Only)",
+)
+async def moderate_testimonial(
+    testimonial_id: int = Path(..., ge=1),
+    approved: bool = Query(True, description="Set true to publish or false to hide"),
+    current_admin: AdminUser = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Moderates a submitted testimonial before public display."""
+    res = await db.execute(select(Testimonial).where(Testimonial.id == testimonial_id))
+    testimonial = res.scalars().first()
+    if not testimonial:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Testimonial not found.",
+        )
+    testimonial.is_approved = approved
     await db.commit()
     await db.refresh(testimonial)
     return testimonial

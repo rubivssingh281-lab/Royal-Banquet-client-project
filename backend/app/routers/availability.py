@@ -4,7 +4,10 @@ from typing import Any, Dict, List
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
-from backend.app.schemas.contracts import AvailabilityCheckResponseDTO
+from backend.app.schemas.contracts import (
+    AvailabilityCheckResponseDTO,
+    QuoteEstimateResponseDTO,
+)
 from backend.app.services.availability_service import AvailabilityService
 
 router = APIRouter(prefix="/availability", tags=["Date & Capacity Availability"])
@@ -38,3 +41,21 @@ async def get_monthly_calendar(
 ):
     """Returns booked dates and slots across all ballrooms for a given calendar month."""
     return await AvailabilityService.get_month_calendar(db, year_month=month)
+
+
+@router.get(
+    "/quote",
+    response_model=QuoteEstimateResponseDTO,
+    summary="Estimate Celebration Package Range (INR)",
+)
+async def estimate_package_quote(
+    celebration_type: str = Query("Grand Wedding & Reception", min_length=2, max_length=100),
+    guest_tier: str = Query("medium", min_length=2, max_length=60),
+    season: str = Query("standard", pattern="^(standard|peak)$"),
+):
+    """Returns a server-computed INR package estimate and recommended ballroom."""
+    return AvailabilityService.estimate_quote(
+        celebration_type=celebration_type,
+        guest_tier=guest_tier,
+        season=season,
+    )
