@@ -1,17 +1,23 @@
 from __future__ import annotations
 
+import json
+import logging
 import os
+import time
+import uuid
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.config import get_settings
-from backend.app.database import async_session_factory, init_db
+from backend.app.database import async_session_factory, get_db, init_db
 from backend.app.routers import (
     auth_router,
     availability_router,
@@ -20,10 +26,12 @@ from backend.app.routers import (
     testimonials_router,
     venues_router,
 )
+from backend.app.routers.bookings import router as bookings_router
 from backend.app.schemas.contracts import ProblemDetail
 from backend.app.seed import seed_data
 
 settings = get_settings()
+request_logger = logging.getLogger("royal_banquet.access")
 
 
 @asynccontextmanager
@@ -123,6 +131,26 @@ class ApiBodyLimitMiddleware:
 app.add_middleware(ApiBodyLimitMiddleware, max_body_bytes=MAX_API_BODY_BYTES)
 
 
+@app.middleware("http")
+async def add_request_correlation_and_logging(request: Request, call_next):
+    """Attaches X-Request-ID correlation header and emits structured access logs."""
+    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
+    request_logger.info(
+        json.dumps({
+            "request_id": request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "duration_ms": duration_ms,
+        })
+    )
+    return response
+
+
 # ─── SECURITY HEADERS & CORS CONFIGURATION ─────────────────────────────────
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
@@ -212,6 +240,7 @@ api_v1_prefix = "/api/v1"
 app.include_router(inquiries_router, prefix=api_v1_prefix)
 app.include_router(venues_router, prefix=api_v1_prefix)
 app.include_router(availability_router, prefix=api_v1_prefix)
+app.include_router(bookings_router, prefix=api_v1_prefix)
 app.include_router(testimonials_router, prefix=api_v1_prefix)
 app.include_router(blog_router, prefix=api_v1_prefix)
 app.include_router(auth_router, prefix=api_v1_prefix)
@@ -254,3 +283,16 @@ async def root():
 async def health_check():
     """Liveness probe verifying server health."""
     return {"status": "healthy", "service": "The Royal Banquet Palace API"}
+
+
+@app.get("/readyz", tags=["System Information"])
+async def readiness_check(db: AsyncSession = Depends(get_db)):
+    """Readiness probe verifying live database connectivity."""
+    try:
+        await db.execute(text("SELECT 1"))
+        return {"status": "ready", "database": "connected"}
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection unavailable.",
+        )
