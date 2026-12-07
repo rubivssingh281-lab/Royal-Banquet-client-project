@@ -212,6 +212,79 @@ async def test_inquiry_input_security_validation():
 
 
 @pytest.mark.asyncio
+async def test_readiness_quote_bookings_export_and_moderation():
+    """Verifies /readyz, quote estimator, admin booking slot locking, CSV export, and moderation."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # 1. Readiness probe & correlation ID
+        ready_res = await client.get("/readyz")
+        assert ready_res.status_code == 200
+        assert ready_res.json()["status"] == "ready"
+        assert "x-request-id" in ready_res.headers
+
+        # 2. Quote estimator
+        quote_res = await client.get(
+            "/api/v1/availability/quote",
+            params={"celebration_type": "Grand Wedding & Reception", "guest_tier": "grand", "season": "peak"}
+        )
+        assert quote_res.status_code == 200
+        quote_data = quote_res.json()
+        assert quote_data["estimated_min_inr"] > 0
+        assert "The Royal Palace" in quote_data["recommended_venue"]
+
+        # 3. Admin login
+        login_res = await client.post(
+            "/api/v1/auth/login",
+            json={
+                "username": settings.DEFAULT_ADMIN_USERNAME,
+                "password": settings.DEFAULT_ADMIN_PASSWORD
+            }
+        )
+        assert login_res.status_code == 200
+        headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+        # 4. Booking slot lock + conflict detection + release
+        venues_res = await client.get("/api/v1/venues")
+        venue_id = venues_res.json()[0]["id"]
+        slot_payload = {
+            "venue_id": venue_id,
+            "booked_date": "2027-02-14",
+            "slot": "evening",
+            "celebration_type": "Grand Wedding & Reception"
+        }
+        create_slot = await client.post("/api/v1/bookings", json=slot_payload, headers=headers)
+        assert create_slot.status_code == 201
+        booking_id = create_slot.json()["id"]
+
+        conflict_slot = await client.post("/api/v1/bookings", json=slot_payload, headers=headers)
+        assert conflict_slot.status_code == 409
+
+        release_slot = await client.delete(f"/api/v1/bookings/{booking_id}", headers=headers)
+        assert release_slot.status_code == 200
+        assert release_slot.json()["is_locked"] is False
+
+        # 5. CSV export
+        csv_res = await client.get("/api/v1/inquiries/export", headers=headers)
+        assert csv_res.status_code == 200
+        assert "text/csv" in csv_res.headers["content-type"]
+        assert "Full Name" in csv_res.text
+
+        # 6. Testimonial moderation
+        review_res = await client.post("/api/v1/testimonials", json={
+            "author_names": "Riya & Arjun",
+            "event_type": "Grand Wedding",
+            "rating": 5,
+            "review_text": "Flawless hospitality and step-free comfort for our grandparents."
+        })
+        assert review_res.status_code == 201
+        review_id = review_res.json()["id"]
+
+        mod_res = await client.patch(f"/api/v1/testimonials/{review_id}/approve?approved=true", headers=headers)
+        assert mod_res.status_code == 200
+        assert mod_res.json()["is_approved"] is True
+
+
+@pytest.mark.asyncio
 async def test_streaming_inquiry_body_limit_without_content_length():
     async def oversized_body():
         yield b'{"message":"'
