@@ -202,6 +202,58 @@ class AvailabilityCheckResponseDTO(BaseModel):
     conflicting_bookings_count: int
 
 
+class QuoteEstimateResponseDTO(BaseModel):
+    """Authoritative server-side celebration package estimate."""
+    celebration_type: str
+    guest_tier: str
+    season: str
+    recommended_venue: str
+    estimated_min_inr: int
+    estimated_max_inr: int
+    formatted_range: str
+    included_highlights: List[str]
+
+
+class BookingSlotCreateDTO(BaseModel):
+    """Admin payload to lock a venue date and slot."""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    venue_id: int = Field(..., ge=1)
+    booked_date: str = Field(..., min_length=10, max_length=10)
+    slot: str = Field(default="evening", pattern="^(morning|evening|full_day)$")
+    celebration_type: str = Field(default="Grand Wedding & Reception", min_length=2, max_length=100)
+
+    @field_validator("booked_date")
+    @classmethod
+    def validate_booked_date(cls, v: str) -> str:
+        cleaned = sanitize_plain_text(v)
+        try:
+            parsed = date.fromisoformat(cleaned)
+        except ValueError as exc:
+            raise ValueError("Booked date must be a valid YYYY-MM-DD date.") from exc
+        if parsed < date.today():
+            raise ValueError("Booked date cannot be in the past.")
+        return parsed.isoformat()
+
+    @field_validator("celebration_type")
+    @classmethod
+    def validate_booking_celebration(cls, v: str) -> str:
+        return sanitize_plain_text(v)
+
+
+class BookingSlotResponseDTO(BaseModel):
+    """Output DTO for a venue booking slot."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    venue_id: int
+    booked_date: str
+    slot: str
+    celebration_type: str
+    is_locked: bool
+    created_at: datetime
+
+
 # ─── TESTIMONIAL CONTRACTS ──────────────────────────────────────────────────
 
 class TestimonialCreateDTO(BaseModel):
