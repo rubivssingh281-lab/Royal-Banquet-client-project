@@ -9,6 +9,36 @@
     <title>The Royal Banquet Palace – Luxury Wedding & Multi-Generational Celebrations in Delhi</title>
     <meta name="description"
         content="Host unforgettable weddings, sacred ceremonies, and multi-generational family milestones at The Royal Banquet Palace in Dwarka, Delhi. Pure bridal white elegance, palatial halls up to 1,200 guests, and bespoke family hospitality.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.theroyalbanquetpalace.com/">
+    <meta property="og:title" content="The Royal Banquet Palace – Luxury Wedding Venue in Delhi">
+    <meta property="og:description" content="Palatial wedding halls for 1,200+ guests in Dwarka, Delhi. Multi-generational celebrations with royal elegance.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.theroyalbanquetpalace.com/">
+    <meta property="og:image" content="https://www.theroyalbanquetpalace.com/assets/images/banquet-hall.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Royal Banquet Palace – Luxury Wedding Venue in Delhi">
+    <meta name="twitter:description" content="Palatial wedding halls for 1,200+ guests in Dwarka, Delhi. Multi-generational celebrations with royal elegance.">
+    <meta name="twitter:image" content="https://www.theroyalbanquetpalace.com/assets/images/banquet-hall.jpg">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EventVenue",
+      "name": "The Royal Banquet Palace",
+      "description": "Luxury wedding and multi-generational celebration venue in Dwarka, Delhi",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sector 23 & Opp. Dwarkadham",
+        "addressLocality": "Dwarka",
+        "addressRegion": "Delhi",
+        "postalCode": "110075",
+        "addressCountry": "IN"
+      },
+      "telephone": "+919773980016",
+      "openingHours": "Mo-Su 09:00-22:00",
+      "priceRange": "$$$"
+    }
+    </script>
     
     <!-- Client Brand Favicon -->
     <link rel="icon" type="image/jpeg" href="scraped_redesign_copy/www.theroyalbanquetpalace.com/wp-content/uploads/2025/03/cropped-The-Royal-Logo-192x192.jpg">
@@ -55,11 +85,13 @@
     <link rel="stylesheet" href="assets/css/signature-reveal.css">
     <link rel="stylesheet" href="assets/css/micro-interactions.css">
     <link rel="stylesheet" href="assets/css/indian-heritage.css">
+    <link rel="stylesheet" href="assets/css/accessibility-reduced-motion.css">
 </head>
 
 <body>
+    <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Skip to main content</a>
     <!-- Ambient Silk Shifting Background -->
-    <div class="ambient-bg" id="ambientBg"></div>
+    <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
 
 
     <!-- Mobile Slide-out Menu -->
@@ -67,7 +99,7 @@
     <aside class="mobile-menu" id="mobileMenu" aria-label="Mobile Navigation">
         <div class="mobile-menu-top">
             <div class="mobile-menu-brand">
-                <img src="scraped_redesign_copy/www.theroyalbanquetpalace.com/wp-content/uploads/2025/03/cropped-The-Royal-Logo-192x192.jpg" alt="The Royal Banquet Palace" width="44" height="44" loading="lazy" decoding="async">
+                <img src="scraped_redesign_copy/www.theroyalbanquetpalace.com/wp-content/uploads/2025/03/cropped-The-Royal-Logo-192x192.jpg" alt="The Royal Banquet Palace" width="44" height="44" loading="lazy" decoding="async" style="max-width:100%;height:auto;">
                 <div>
                     <div class="mobile-menu-brand-title">The Royal Banquet</div>
                     <span class="mobile-menu-brand-sub">Dwarka · New Delhi</span>
@@ -78,7 +110,7 @@
             </button>
         </div>
 
-        <nav class="mobile-menu-links">
+        <nav class="mobile-menu-links" role="navigation" aria-label="Mobile Navigation Menu">
             <a href="#home" class="mobile-nav-link"><span>Home</span><i class="fas fa-chevron-right"></i></a>
             <a href="#ventures" class="mobile-nav-link"><span>Our Venues</span><i class="fas fa-chevron-right"></i></a>
             <a href="#ritual-journey" class="mobile-nav-link"><span>Wedding Rituals</span><i class="fas fa-chevron-right"></i></a>
@@ -91,7 +123,7 @@
         </nav>
 
         <div class="mobile-menu-footer">
-            <div class="mobile-menu-hours">
+            <div class="mobile-menu-hours" role="status">
                 <strong>Private Walkthroughs &amp; Tastings</strong>
                 Daily 9:00 AM – 10:00 PM · Sector 23 &amp; Opp. Dwarkadham, Dwarka
             </div>
@@ -102,23 +134,11 @@
     </aside>
 
     <!-- Scroll to Top Button -->
-    <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">
+    <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top" aria-hidden="true" style="opacity:0;visibility:hidden;">
         <i class="fas fa-chevron-up"></i>
     </button>
 
-    <!-- Navigation Bar -->
-    <nav class="navbar" id="navbar">
-        <a href="#home" class="nav-logo">
-            <img src="scraped_redesign_copy/www.theroyalbanquetpalace.com/wp-content/uploads/2025/03/cropped-The-Royal-Logo-192x192.jpg" alt="The Royal Banquet Palace Logo" class="nav-logo-img" width="48" height="48" decoding="async">
-            <span>The Royal Banquet</span>
-        </a>
-        <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#ventures">Venues</a></li>
-            <li><a href="#family-experience">Family Experience</a></li>
-            <li><a href="#about">Heritage</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#portfolio">Moments</a></li>
+
             <li><a href="#testimonials">Love Letters</a></li>
             <li><a href="#contact" class="nav-cta">Plan Celebration</a></li>
         </ul>
