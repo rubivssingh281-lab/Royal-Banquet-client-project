@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
@@ -12,6 +12,7 @@ from backend.app.schemas.contracts import (
 )
 from backend.app.services.auth_service import get_current_admin
 from backend.app.services.rate_limiter import testimonial_rate_limiter
+from backend.app.services.security_audit import log_security_event
 
 router = APIRouter(prefix="/testimonials", tags=["Family Love Letters & Testimonials"])
 
@@ -53,6 +54,7 @@ async def submit_testimonial(payload: TestimonialCreateDTO, db: AsyncSession = D
     summary="Approve or Hide a Family Testimonial (Admin Concierge Only)",
 )
 async def moderate_testimonial(
+    request: Request,
     testimonial_id: int = Path(..., ge=1),
     approved: bool = Query(True, description="Set true to publish or false to hide"),
     current_admin: AdminUser = Depends(get_current_admin),
@@ -69,4 +71,11 @@ async def moderate_testimonial(
     testimonial.is_approved = approved
     await db.commit()
     await db.refresh(testimonial)
+    log_security_event(
+        "TESTIMONIAL_MODERATED",
+        actor=current_admin.email,
+        client_ip=request.client.host if request.client else "unknown",
+        resource=f"/api/v1/testimonials/{testimonial_id}/approve",
+        details={"approved": approved},
+    )
     return testimonial

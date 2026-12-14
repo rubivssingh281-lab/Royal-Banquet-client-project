@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
 from backend.app.models.entities import AdminUser
@@ -14,6 +14,7 @@ from backend.app.schemas.contracts import (
 from backend.app.services.auth_service import get_current_admin
 from backend.app.services.inquiry_service import InquiryService
 from backend.app.services.rate_limiter import inquiry_rate_limiter
+from backend.app.services.security_audit import log_security_event
 
 router = APIRouter(prefix="/inquiries", tags=["Inquiries & Consultation Requests"])
 
@@ -91,6 +92,7 @@ async def get_inquiry_stats(
     summary="Export Inquiries as Formula-Safe CSV (Admin Concierge Only)",
 )
 async def export_inquiries_csv(
+    request: Request,
     status_filter: Optional[str] = Query(
         None,
         alias="status",
@@ -101,6 +103,13 @@ async def export_inquiries_csv(
 ):
     """Downloads inquiries as RFC 4180 CSV with formula-injection neutralization."""
     csv_body = await InquiryService.export_csv(db, status=status_filter)
+    log_security_event(
+        "INQUIRY_EXPORTED",
+        actor=current_admin.email,
+        client_ip=request.client.host if request.client else "unknown",
+        resource="/api/v1/inquiries/export",
+        details={"status_filter": status_filter or "all"},
+    )
     return Response(
         content=csv_body,
         media_type="text/csv; charset=utf-8",
