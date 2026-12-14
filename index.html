@@ -272,7 +272,7 @@
                         </div>
                         <p>Designed for grand royal weddings, multi-generational gatherings, and magnificent receptions. Featuring soaring ceilings, majestic crystal chandeliers, and expansive dining wings.</p>
                         <div class="venture-link-row">
-                            <button type="button" class="venture-link" style="background:none;border:none;cursor:pointer;padding:0;" onclick="openVenueSheet('the-royal-palace')">View Space Specs <i class="fas fa-arrow-right"></i></button>
+                            <button type="button" class="venture-link" data-venue-slug="the-royal-palace" style="background:none;border:none;cursor:pointer;padding:0;">View Space Specs <i class="fas fa-arrow-right"></i></button>
                             <a href="#contact" style="font-size:0.78rem;color:var(--gold-light);text-decoration:none;">Pochanpur, Sec 23 Dwarka</a>
                         </div>
                     </div>
@@ -292,7 +292,7 @@
                         </div>
                         <p>A warm, welcoming venue tailor-made for Sangeet, Mehndi, Roka, milestone anniversaries, and intimate family vows. Intimate opulence where every guest feels like family.</p>
                         <div class="venture-link-row">
-                            <button type="button" class="venture-link" style="background:none;border:none;cursor:pointer;padding:0;" onclick="openVenueSheet('the-royal-banquet')">View Space Specs <i class="fas fa-arrow-right"></i></button>
+                            <button type="button" class="venture-link" data-venue-slug="the-royal-banquet" style="background:none;border:none;cursor:pointer;padding:0;">View Space Specs <i class="fas fa-arrow-right"></i></button>
                             <a href="#contact" style="font-size:0.78rem;color:var(--gold-light);text-decoration:none;">Opp. Dwarkadham, Dwarka</a>
                         </div>
                     </div>
@@ -341,9 +341,9 @@
                 <p style="color:var(--ink-muted);font-size:0.95rem;">Select your anticipated guest count to view our recommended hall layout and personalized hospitality package:</p>
                 
                 <div class="capacity-options" id="capacityOptions">
-                    <button class="capacity-btn" data-guests="intimate" onclick="selectCapacity('intimate', this)">100 – 300 Guests</button>
-                    <button class="capacity-btn active" data-guests="medium" onclick="selectCapacity('medium', this)">300 – 600 Guests</button>
-                    <button class="capacity-btn" data-guests="grand" onclick="selectCapacity('grand', this)">600 – 1,200+ Guests</button>
+                    <button type="button" class="capacity-btn" data-guests="intimate">100 – 300 Guests</button>
+                    <button type="button" class="capacity-btn active" data-guests="medium">300 – 600 Guests</button>
+                    <button type="button" class="capacity-btn" data-guests="grand">600 – 1,200+ Guests</button>
                 </div>
 
                 <div class="capacity-result-card" id="capacityResult">
@@ -503,10 +503,10 @@
 
             <!-- Mobile Category Filter Tabs (Reduces Vertical Scroll Bloat) -->
             <div class="services-mobile-tabs" id="servicesMobileTabs" role="tablist" aria-label="Filter services">
-                <button type="button" class="service-tab-btn active" onclick="filterServicesMobile('all', this)">All Offerings</button>
-                <button type="button" class="service-tab-btn" onclick="filterServicesMobile('ceremonies', this)">Ceremonies</button>
-                <button type="button" class="service-tab-btn" onclick="filterServicesMobile('culinary', this)">Cuisine &amp; Decor</button>
-                <button type="button" class="service-tab-btn" onclick="filterServicesMobile('hospitality', this)">Guest Care</button>
+                <button type="button" class="service-tab-btn active" data-service-filter="all">All Offerings</button>
+                <button type="button" class="service-tab-btn" data-service-filter="ceremonies">Ceremonies</button>
+                <button type="button" class="service-tab-btn" data-service-filter="culinary">Cuisine &amp; Decor</button>
+                <button type="button" class="service-tab-btn" data-service-filter="hospitality">Guest Care</button>
             </div>
             
             <div class="services-grid" id="servicesGrid">
@@ -611,11 +611,11 @@
 
             <!-- Gallery Category Tabs -->
             <div class="gallery-filters" id="galleryFilters">
-                <button class="gallery-filter-btn active" data-category="all" onclick="filterGallery('all', this)">All Celebrations</button>
-                <button class="gallery-filter-btn" data-category="weddings" onclick="filterGallery('weddings', this)">Grand Weddings</button>
-                <button class="gallery-filter-btn" data-category="ceremonies" onclick="filterGallery('ceremonies', this)">Sangeet & Haldi</button>
-                <button class="gallery-filter-btn" data-category="feasts" onclick="filterGallery('feasts', this)">Banqueting & Feasts</button>
-                <button class="gallery-filter-btn" data-category="decor" onclick="filterGallery('decor', this)">White & Gold Decor</button>
+                <button type="button" class="gallery-filter-btn active" data-category="all">All Celebrations</button>
+                <button type="button" class="gallery-filter-btn" data-category="weddings">Grand Weddings</button>
+                <button type="button" class="gallery-filter-btn" data-category="ceremonies">Sangeet &amp; Haldi</button>
+                <button type="button" class="gallery-filter-btn" data-category="feasts">Banqueting &amp; Feasts</button>
+                <button type="button" class="gallery-filter-btn" data-category="decor">White &amp; Gold Decor</button>
             </div>
 
             <!-- Gallery Grid (Populated dynamically & responsive) -->
@@ -826,7 +826,7 @@
             <div class="contact-grid">
                 <!-- Form -->
                 <div>
-                    <form class="contact-form" id="contactForm" onsubmit="handleSubmit(event)" novalidate>
+                    <form class="contact-form" id="contactForm" novalidate>
                         <h3>Reserve Your Date &amp; Private Tour</h3>
                         <p class="form-desc">Tap your celebration preferences below or fill in your details—our family concierge responds within 2 business hours.</p>
                         

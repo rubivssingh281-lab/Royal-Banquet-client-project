@@ -280,7 +280,15 @@
         });
     }
 
-    // Make clicking anywhere on a venture card (except links/buttons) open its spec drawer
+    // Make clicking anywhere on a venture card or spec button open its spec drawer
+    document.querySelectorAll('[data-venue-slug]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const slug = btn.getAttribute('data-venue-slug');
+            if (slug) window.openVenueSheet(slug);
+        });
+    });
+
     document.querySelectorAll('.venture-card').forEach((card, idx) => {
         card.addEventListener('click', (e) => {
             if (e.target.closest('a, button')) return;
@@ -341,6 +349,12 @@
             card.classList.toggle('is-hidden-mobile', !show);
         });
     };
+
+    document.querySelectorAll('#servicesMobileTabs .service-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.filterServicesMobile(btn.getAttribute('data-service-filter') || 'all', btn);
+        });
+    });
 
     // ─── CURATED GALLERY DATA, FILTERING & LIGHTBOX ───────────────
     const galleryData = [
@@ -551,6 +565,18 @@
         if (button) button.classList.add('active');
         renderGallery(safeCat);
     };
+
+    document.querySelectorAll('#galleryFilters .gallery-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.filterGallery(btn.getAttribute('data-category') || 'all', btn);
+        });
+    });
+
+    document.querySelectorAll('#capacityOptions .capacity-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.selectCapacity(btn.getAttribute('data-guests') || 'medium', btn);
+        });
+    });
 
     // Global keyboard controls for drawers/modals
     document.addEventListener('keydown', (e) => {
@@ -1016,6 +1042,11 @@
             }, 6000);
         }
     };
+
+    const contactFormEl = document.getElementById('contactForm');
+    if (contactFormEl) {
+        contactFormEl.addEventListener('submit', window.handleSubmit);
+    }
 
     // ─── LIVE BUDGET QUOTE CALCULATOR ──────────
     const quoteDisplay = document.getElementById('liveBudgetQuote');
