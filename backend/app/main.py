@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -57,12 +58,13 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Luxury Editorial Backend for The Royal Banquet Palace & Grand Ballrooms in Dwarka, Delhi.",
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
-    openapi_url="/api/v1/openapi.json",
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/api/v1/openapi.json",
 )
 
 MAX_API_BODY_BYTES = 16 * 1024  # 16 KB cap for JSON form/API submissions
+_SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 
 
 class RequestBodyTooLarge(Exception):
@@ -132,9 +134,27 @@ app.add_middleware(ApiBodyLimitMiddleware, max_body_bytes=MAX_API_BODY_BYTES)
 
 
 @app.middleware("http")
+async def enforce_json_content_type(request: Request, call_next):
+    """Blocks non-JSON mutating API requests (mitigates simple-request CSRF & MIME confusion)."""
+    if request.method in {"POST", "PUT", "PATCH"} and request.url.path.startswith("/api/"):
+        content_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+        if content_type != "application/json":
+            problem = ProblemDetail(
+                type="https://theroyalbanquetpalace.com/errors/unsupported-media-type",
+                title="Unsupported Media Type",
+                status=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="Content-Type must be application/json for API mutations.",
+                instance=str(request.url.path),
+            ).model_dump()
+            return JSONResponse(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, content=problem)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def add_request_correlation_and_logging(request: Request, call_next):
-    """Attaches X-Request-ID correlation header and emits structured access logs."""
-    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    """Attaches sanitized X-Request-ID correlation header and emits structured access logs."""
+    incoming_id = request.headers.get("x-request-id", "")
+    request_id = incoming_id if _SAFE_REQUEST_ID_RE.match(incoming_id) else uuid.uuid4().hex[:16]
     start = time.perf_counter()
     response = await call_next(request)
     duration_ms = round((time.perf_counter() - start) * 1000, 2)
@@ -156,7 +176,7 @@ async def add_request_correlation_and_logging(request: Request, call_next):
 async def add_security_headers(request: Request, call_next):
     """
     Applies zero-trust defensive HTTP security headers to all outbound responses.
-    Mitigates Clickjacking, MIME-sniffing, XSS, and unauthorized framing.
+    Mitigates Clickjacking, MIME-sniffing, XSS, cross-origin leaks, and unauthorized framing.
     """
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -164,13 +184,16 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
     if request.url.path.startswith("/api/v1/auth/"):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
     if not request.url.path.startswith(("/docs", "/redoc", "/api/v1/openapi.json")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' https://unpkg.com; "
+            "script-src 'self' https://unpkg.com; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; "
             "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
             "img-src 'self' data: https:; "
