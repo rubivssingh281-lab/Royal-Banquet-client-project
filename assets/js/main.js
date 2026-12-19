@@ -72,14 +72,20 @@
         requestAnimationFrame(raf);
     }
 
-    // ─── NAVBAR & SCROLL TO TOP ───────────────
+    // ─── NAVBAR & SCROLL TO TOP (rAF-THROTTLED) ───────────────
     const navbar = document.getElementById('navbar');
     const scrollTopBtn = document.getElementById('scrollTopBtn');
+    let scrollTicking = false;
 
     function handleScrollBasic() {
-        const scrolled = window.scrollY > 40;
-        if (navbar) navbar.classList.toggle('scrolled', scrolled);
-        if (scrollTopBtn) scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+            const scrolled = window.scrollY > 40;
+            if (navbar) navbar.classList.toggle('scrolled', scrolled);
+            if (scrollTopBtn) scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+            scrollTicking = false;
+        });
     }
     window.addEventListener('scroll', handleScrollBasic, { passive: true });
 
@@ -161,17 +167,23 @@
         }
     }
 
-    // ─── PARALLAX HERO EFFECT (DESKTOP ONLY) ───────────
+    // ─── PARALLAX HERO EFFECT (DESKTOP ONLY, rAF-GATED) ───────────
     if (!prefersReducedMotion && !isTouchOrMobile) {
         const heroSection = document.getElementById('home');
         const heroBg = document.querySelector('.hero-bg-img');
 
         if (heroSection && heroBg) {
+            let parallaxTicking = false;
             window.addEventListener('scroll', () => {
-                const scrollY = window.scrollY;
-                if (scrollY < window.innerHeight) {
-                    heroBg.style.transform = `translateY(${scrollY * 0.25}px) scale(${1 + scrollY * 0.0003})`;
-                }
+                if (parallaxTicking) return;
+                parallaxTicking = true;
+                requestAnimationFrame(() => {
+                    const scrollY = window.scrollY;
+                    if (scrollY < window.innerHeight) {
+                        heroBg.style.transform = `translate3d(0, ${scrollY * 0.25}px, 0) scale(${1 + scrollY * 0.0003})`;
+                    }
+                    parallaxTicking = false;
+                });
             }, { passive: true });
         }
     }
@@ -315,19 +327,33 @@
             return dot;
         });
 
+        let cachedCenters = items.map(item => item.offsetLeft + item.offsetWidth / 2);
+        let trackHalfWidth = trackEl.clientWidth / 2;
+
+        const recomputeGeometry = () => {
+            cachedCenters = items.map(item => item.offsetLeft + item.offsetWidth / 2);
+            trackHalfWidth = trackEl.clientWidth / 2;
+        };
+        window.addEventListener('resize', recomputeGeometry, { passive: true });
+
+        let dotTicking = false;
         trackEl.addEventListener('scroll', () => {
-            const center = trackEl.scrollLeft + trackEl.clientWidth / 2;
-            let closestIdx = 0;
-            let minDist = Infinity;
-            items.forEach((item, idx) => {
-                const itemCenter = item.offsetLeft + item.offsetWidth / 2;
-                const dist = Math.abs(center - itemCenter);
-                if (dist < minDist) {
-                    minDist = dist;
-                    closestIdx = idx;
+            if (dotTicking) return;
+            dotTicking = true;
+            requestAnimationFrame(() => {
+                const center = trackEl.scrollLeft + trackHalfWidth;
+                let closestIdx = 0;
+                let minDist = Infinity;
+                for (let idx = 0; idx < cachedCenters.length; idx++) {
+                    const dist = Math.abs(center - cachedCenters[idx]);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closestIdx = idx;
+                    }
                 }
+                dots.forEach((d, idx) => d.classList.toggle('active', idx === closestIdx));
+                dotTicking = false;
             });
-            dots.forEach((d, idx) => d.classList.toggle('active', idx === closestIdx));
         }, { passive: true });
     }
 
@@ -533,6 +559,7 @@
             ? galleryData
             : galleryData.filter(item => item.category === filter);
 
+        const fragment = document.createDocumentFragment();
         currentFilteredGallery.forEach((item, idx) => {
             const el = document.createElement('div');
             el.className = 'gallery-item';
@@ -553,8 +580,9 @@
                     openLightbox(idx);
                 }
             });
-            galleryGrid.appendChild(el);
+            fragment.appendChild(el);
         });
+        galleryGrid.appendChild(fragment);
     }
 
     renderGallery('all');
