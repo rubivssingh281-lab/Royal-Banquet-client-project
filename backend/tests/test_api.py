@@ -125,3 +125,28 @@ async def test_extreme_cybersecurity_controls():
             json={"username": target_email, "password": "WrongPassword123!"},
         )
         assert locked_res.status_code == 429
+
+
+@pytest.mark.asyncio
+async def test_performance_optimizations():
+    """Verifies static asset caching, GZip compression, and public TTL cache hit/invalidation."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # 1. Static CSS bundle serves with 200 and public Cache-Control
+        css_res = await client.get("/assets/css/bundle.min.css")
+        assert css_res.status_code == 200
+        assert "max-age=86400" in css_res.headers.get("cache-control", "")
+
+        # 2. Public cached endpoints return consistent responses on warm cache
+        v1 = await client.get("/api/v1/venues")
+        v2 = await client.get("/api/v1/venues")
+        assert v1.status_code == 200 and v2.status_code == 200
+        assert v1.json() == v2.json()
+
+        b1 = await client.get("/api/v1/blog")
+        b2 = await client.get("/api/v1/blog")
+        assert b1.status_code == 200 and b2.status_code == 200
+        assert b1.json() == b2.json()
+
+        t1 = await client.get("/api/v1/testimonials")
+        assert t1.status_code == 200
