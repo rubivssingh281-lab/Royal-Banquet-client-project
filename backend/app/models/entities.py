@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -50,6 +51,9 @@ class Inquiry(Base):
     Captures high-value wedding and celebration leads.
     """
     __tablename__ = "inquiries"
+    __table_args__ = (
+        Index("ix_inquiry_status_created", "status", "created_at"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     full_name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
@@ -78,6 +82,9 @@ class BookingAvailability(Base):
     Tracks locked and reserved event dates/slots for real-time calendar availability.
     """
     __tablename__ = "booking_availability"
+    __table_args__ = (
+        Index("ix_booking_venue_date_locked", "venue_id", "booked_date", "is_locked"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     venue_id: Mapped[int] = mapped_column(Integer, ForeignKey("venues.id"), nullable=False, index=True)

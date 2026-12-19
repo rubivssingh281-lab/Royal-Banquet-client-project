@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
 from backend.app.models.entities import Venue
 from backend.app.schemas.contracts import VenueResponseDTO
+from backend.app.services.cache_service import public_read_cache
 
 router = APIRouter(prefix="/venues", tags=["Palatial Venues & Ballrooms"])
 
@@ -33,9 +34,13 @@ def serialize_venue(v: Venue) -> VenueResponseDTO:
 @router.get("", response_model=List[VenueResponseDTO], summary="List All Grand Venues")
 async def get_venues(db: AsyncSession = Depends(get_db)):
     """Returns list of active ballrooms and palatial venues."""
+    cached = public_read_cache.get("venues:all")
+    if cached is not None:
+        return cached
     res = await db.execute(select(Venue).where(Venue.is_active == True))
-    venues = res.scalars().all()
-    return [serialize_venue(v) for v in venues]
+    venues = [serialize_venue(v) for v in res.scalars().all()]
+    public_read_cache.set("venues:all", venues)
+    return venues
 
 
 @router.get("/{slug}", response_model=VenueResponseDTO, summary="Get Venue Details by Slug")

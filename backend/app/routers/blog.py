@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database import get_db
 from backend.app.models.entities import BlogPost
 from backend.app.schemas.contracts import BlogPostResponseDTO
+from backend.app.services.cache_service import public_read_cache
 
 router = APIRouter(prefix="/blog", tags=["Wedding Insights & Guides"])
 
@@ -14,8 +15,13 @@ router = APIRouter(prefix="/blog", tags=["Wedding Insights & Guides"])
 @router.get("", response_model=List[BlogPostResponseDTO], summary="List Wedding & Celebration Guides")
 async def get_blog_posts(db: AsyncSession = Depends(get_db)):
     """Returns curated articles originally published on The Royal Banquet Palace portal."""
+    cached = public_read_cache.get("blog:all")
+    if cached is not None:
+        return cached
     res = await db.execute(select(BlogPost).order_by(desc(BlogPost.created_at)))
-    return list(res.scalars().all())
+    posts = [BlogPostResponseDTO.model_validate(p) for p in res.scalars().all()]
+    public_read_cache.set("blog:all", posts)
+    return posts
 
 
 @router.get("/{slug}", response_model=BlogPostResponseDTO, summary="Get Article by Slug")

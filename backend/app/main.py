@@ -11,6 +11,7 @@ from typing import AsyncGenerator
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -130,6 +131,7 @@ class ApiBodyLimitMiddleware:
         await response(scope, receive, send)
 
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(ApiBodyLimitMiddleware, max_body_bytes=MAX_API_BODY_BYTES)
 
 
@@ -190,6 +192,8 @@ async def add_security_headers(request: Request, call_next):
     if request.url.path.startswith("/api/v1/auth/"):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
+    elif request.url.path.startswith(("/assets/", "/scraped_redesign_copy/")):
+        response.headers["Cache-Control"] = "public, max-age=86400"
     if not request.url.path.startswith(("/docs", "/redoc", "/api/v1/openapi.json")):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "

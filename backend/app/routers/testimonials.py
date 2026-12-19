@@ -11,6 +11,7 @@ from backend.app.schemas.contracts import (
     TestimonialResponseDTO,
 )
 from backend.app.services.auth_service import get_current_admin
+from backend.app.services.cache_service import public_read_cache
 from backend.app.services.rate_limiter import testimonial_rate_limiter
 from backend.app.services.security_audit import log_security_event
 
@@ -20,10 +21,15 @@ router = APIRouter(prefix="/testimonials", tags=["Family Love Letters & Testimon
 @router.get("", response_model=List[TestimonialResponseDTO], summary="List Approved Love Letters")
 async def get_testimonials(db: AsyncSession = Depends(get_db)):
     """Returns curated 5-star testimonials from celebrating families."""
+    cached = public_read_cache.get("testimonials:approved")
+    if cached is not None:
+        return cached
     res = await db.execute(
         select(Testimonial).where(Testimonial.is_approved == True).order_by(desc(Testimonial.created_at))
     )
-    return list(res.scalars().all())
+    items = [TestimonialResponseDTO.model_validate(t) for t in res.scalars().all()]
+    public_read_cache.set("testimonials:approved", items)
+    return items
 
 
 @router.post(
@@ -71,6 +77,7 @@ async def moderate_testimonial(
     testimonial.is_approved = approved
     await db.commit()
     await db.refresh(testimonial)
+    public_read_cache.invalidate("testimonials:approved")
     log_security_event(
         "TESTIMONIAL_MODERATED",
         actor=current_admin.email,
