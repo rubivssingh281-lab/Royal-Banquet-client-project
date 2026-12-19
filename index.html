@@ -54,38 +54,10 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- Modularized Luxury Stylesheets -->
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/typography.css">
-    <link rel="stylesheet" href="assets/css/navigation.css">
-    <link rel="stylesheet" href="assets/css/hero-section.css">
-    <link rel="stylesheet" href="assets/css/romantic-divider.css">
-    <link rel="stylesheet" href="assets/css/sections-general.css">
-    <link rel="stylesheet" href="assets/css/ventures-section.css">
-    <link rel="stylesheet" href="assets/css/about-section.css">
-    <link rel="stylesheet" href="assets/css/stats-counter.css">
-    <link rel="stylesheet" href="assets/css/services-section.css">
-    <link rel="stylesheet" href="assets/css/portfolio-gallery.css">
-    <link rel="stylesheet" href="assets/css/team-section.css">
-    <link rel="stylesheet" href="assets/css/testimonials.css">
-    <link rel="stylesheet" href="assets/css/cta-section.css">
-    <link rel="stylesheet" href="assets/css/blog-section.css">
-    <link rel="stylesheet" href="assets/css/contact-section.css">
-    <link rel="stylesheet" href="assets/css/footer.css">
-    <link rel="stylesheet" href="assets/css/scroll-to-top.css">
-    <link rel="stylesheet" href="assets/css/mobile-nav.css">
-    <link rel="stylesheet" href="assets/css/responsive.css">
-    <link rel="stylesheet" href="assets/css/accessibility-reduced-motion.css">
-    <link rel="stylesheet" href="assets/css/ambient-background.css">
-    <link rel="stylesheet" href="assets/css/parallax-hero.css">
-    <link rel="stylesheet" href="assets/css/unfolding-invite.css">
-    <link rel="stylesheet" href="assets/css/heading-animations.css">
-    <link rel="stylesheet" href="assets/css/carousel-3d.css">
-    <link rel="stylesheet" href="assets/css/shimmer-sweep.css">
-    <link rel="stylesheet" href="assets/css/signature-reveal.css">
-    <link rel="stylesheet" href="assets/css/micro-interactions.css">
-    <link rel="stylesheet" href="assets/css/indian-heritage.css">
-    <link rel="stylesheet" href="assets/css/accessibility-reduced-motion.css">
+    <!-- Preload Critical LCP Hero Image & Minified Stylesheet Bundle -->
+    <link rel="preload" as="image" href="scraped_redesign_copy/theroyalbanquetpalace.com/wp-content/uploads/2025/04/98127645-aded-4a3d-aa1b-85398ad2a5d6-1.jpg" fetchpriority="high">
+    <link rel="preload" as="style" href="assets/css/bundle.min.css">
+    <link rel="stylesheet" href="assets/css/bundle.min.css">
 </head>
 
 <body>
@@ -1084,9 +1056,9 @@
         </a>
     </div>
 
-    <!-- Lenis Smooth Scroll & Core Script -->
-    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-    <script src="assets/js/main.js"></script>
+    <!-- Lenis Smooth Scroll & Core Script (deferred for non-blocking FCP) -->
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+    <script src="assets/js/main.js" defer></script>
 </body>
 
 </html>
