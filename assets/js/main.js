@@ -760,7 +760,7 @@
     const statsRow = document.querySelector('.stats-row');
     if (statsRow) statsObserver.observe(statsRow);
 
-    // ─── ADAPTIVE TESTIMONIAL CAROUSEL ───────────────
+    // ─── ADAPTIVE MULTI-DEVICE TESTIMONIAL CAROUSEL ───────────────
     const carouselContainer = document.querySelector('.carousel-3d-container');
     if (carouselContainer) {
         const oldCarousel = document.getElementById('testimonialCarousel');
@@ -773,71 +773,81 @@
                 };
             });
 
-            const isMobileScreen = window.innerWidth <= 900 || isTouchOrMobile;
+            const mobileMql = window.matchMedia('(max-width: 767px)');
+            let carouselInterval = null;
 
-            if (isMobileScreen) {
-                const track = document.createElement('div');
-                track.className = 'carousel-mobile-track';
-                const dotsWrap = document.createElement('div');
-                dotsWrap.className = 'mobile-carousel-dots';
-
-                carouselContainer.innerHTML = '';
-                carouselContainer.appendChild(track);
-                carouselContainer.appendChild(dotsWrap);
-
-                cardsData.forEach(data => {
-                    const cardEl = document.createElement('div');
-                    cardEl.className = 'carousel-mobile-card';
-                    cardEl.innerHTML = `
-                        <div class="testimonial-stars">${escapeHTML(data.stars)}</div>
-                        <p>${escapeHTML(data.text)}</p>
-                        <span class="testimonial-author">${escapeHTML(data.author)}</span>
-                    `;
-                    track.appendChild(cardEl);
-                });
-
-                setupSwipeDots(track, dotsWrap, '.carousel-mobile-card');
-            } else {
-                const track = document.createElement('div');
-                track.className = 'carousel-3d-track';
-                carouselContainer.innerHTML = '';
-                carouselContainer.appendChild(track);
-
-                const totalCards = cardsData.length;
-                const angleIncrement = 360 / totalCards;
-                const radius = 330;
-
-                cardsData.forEach((data, index) => {
-                    const cardEl = document.createElement('div');
-                    cardEl.className = 'carousel-3d-card';
-                    cardEl.innerHTML = `
-                        <div class="testimonial-stars">${escapeHTML(data.stars)}</div>
-                        <p>${escapeHTML(data.text)}</p>
-                        <span class="testimonial-author">${escapeHTML(data.author)}</span>
-                    `;
-
-                    const angle = index * angleIncrement;
-                    cardEl.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
-                    track.appendChild(cardEl);
-                });
-
-                let currentAngle = 0;
-                let carouselInterval;
-
-                function rotateCarousel() {
-                    currentAngle -= angleIncrement;
-                    track.style.transform = `rotateY(${currentAngle}deg)`;
+            function renderTestimonialMode(isPhone) {
+                if (carouselInterval) {
+                    clearInterval(carouselInterval);
+                    carouselInterval = null;
                 }
 
-                function startCarousel() {
-                    carouselInterval = setInterval(rotateCarousel, 4500);
+                if (isPhone) {
+                    const track = document.createElement('div');
+                    track.className = 'carousel-mobile-track';
+                    const dotsWrap = document.createElement('div');
+                    dotsWrap.className = 'mobile-carousel-dots';
+
+                    carouselContainer.innerHTML = '';
+                    carouselContainer.appendChild(track);
+                    carouselContainer.appendChild(dotsWrap);
+
+                    cardsData.forEach(data => {
+                        const cardEl = document.createElement('div');
+                        cardEl.className = 'carousel-mobile-card';
+                        cardEl.innerHTML = `
+                            <div class="testimonial-stars">${escapeHTML(data.stars)}</div>
+                            <p>${escapeHTML(data.text)}</p>
+                            <span class="testimonial-author">${escapeHTML(data.author)}</span>
+                        `;
+                        track.appendChild(cardEl);
+                    });
+
+                    setupSwipeDots(track, dotsWrap, '.carousel-mobile-card');
+                } else {
+                    const track = document.createElement('div');
+                    track.className = 'carousel-3d-track';
+                    carouselContainer.innerHTML = '';
+                    carouselContainer.appendChild(track);
+
+                    const totalCards = cardsData.length;
+                    const angleIncrement = 360 / totalCards;
+                    const radius = 330;
+
+                    cardsData.forEach((data, index) => {
+                        const cardEl = document.createElement('div');
+                        cardEl.className = 'carousel-3d-card';
+                        cardEl.innerHTML = `
+                            <div class="testimonial-stars">${escapeHTML(data.stars)}</div>
+                            <p>${escapeHTML(data.text)}</p>
+                            <span class="testimonial-author">${escapeHTML(data.author)}</span>
+                        `;
+
+                        const angle = index * angleIncrement;
+                        cardEl.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+                        track.appendChild(cardEl);
+                    });
+
+                    let currentAngle = 0;
+                    function rotateCarousel() {
+                        currentAngle -= angleIncrement;
+                        track.style.transform = `rotateY(${currentAngle}deg)`;
+                    }
+                    function startCarousel() {
+                        if (carouselInterval) clearInterval(carouselInterval);
+                        carouselInterval = setInterval(rotateCarousel, 4500);
+                    }
+
+                    startCarousel();
+                    carouselContainer.onmouseenter = () => {
+                        if (carouselInterval) clearInterval(carouselInterval);
+                    };
+                    carouselContainer.onmouseleave = startCarousel;
                 }
-
-                startCarousel();
-
-                carouselContainer.addEventListener('mouseenter', () => clearInterval(carouselInterval));
-                carouselContainer.addEventListener('mouseleave', startCarousel);
             }
+
+            renderTestimonialMode(mobileMql.matches);
+            mobileMql.addEventListener('change', (e) => renderTestimonialMode(e.matches));
         }
     }
 
