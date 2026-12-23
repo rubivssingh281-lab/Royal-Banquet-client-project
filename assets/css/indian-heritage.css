@@ -533,7 +533,26 @@
     display: none;
 }
 
-@media (max-width: 900px) {
+/* Tablet layout (768px - 1024px): clean 2-col USP & 3-col rituals without mobile sticky bar */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .usp-track {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.9rem;
+    }
+
+    .rituals-track {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.95rem;
+    }
+
+    .rituals-swipe-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
     .usp-track {
         display: flex;
         overflow-x: auto;

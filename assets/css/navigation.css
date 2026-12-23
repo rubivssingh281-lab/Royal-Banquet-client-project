@@ -174,6 +174,41 @@
     transform: translateY(-7px) rotate(-45deg);
 }
 
+/* Tablet & compact 13" laptop navbar fit (901px - 1220px) */
+@media (min-width: 901px) and (max-width: 1220px) {
+    .navbar {
+        padding: 0.85rem 1.4rem;
+    }
+
+    .navbar.scrolled {
+        padding: 0.65rem 1.4rem;
+    }
+
+    .nav-logo {
+        font-size: 1.3rem;
+        gap: 8px;
+    }
+
+    .nav-logo-img {
+        width: 38px;
+        height: 38px;
+    }
+
+    .nav-links {
+        gap: 1.05rem;
+    }
+
+    .nav-links a {
+        font-size: 0.72rem;
+        letter-spacing: 1px;
+    }
+
+    .nav-cta {
+        padding: 0.55rem 1.1rem !important;
+        font-size: 0.72rem !important;
+    }
+}
+
 .hamburger span {
     width: 26px;
     height: 2.2px;
