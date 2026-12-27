@@ -185,17 +185,6 @@
         margin-bottom: 1.45rem;
     }
 
-    /* Keep hero badges scannable without overcrowding mobile */
-    .hero-badges {
-        gap: 0.48rem;
-        margin-bottom: 1.6rem;
-    }
-
-    .hero-badge-pill {
-        font-size: 0.73rem;
-        padding: 0.36rem 0.78rem;
-    }
-
     .hero-buttons {
         gap: 0.75rem;
         width: 100%;
