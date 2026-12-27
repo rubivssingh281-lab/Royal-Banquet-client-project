@@ -533,6 +533,284 @@
     display: none;
 }
 
+/* 11. Subtle Indian Corner Motifs & Venue Shortlist + Logistics FAQ */
+.indian-corner-card {
+    position: relative;
+}
+
+.indian-corner-card::before,
+.indian-corner-card::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: rgba(197, 160, 89, 0.45);
+    border-style: solid;
+    pointer-events: none;
+}
+
+.indian-corner-card::before {
+    top: 10px;
+    left: 10px;
+    border-width: 1px 0 0 1px;
+    border-top-left-radius: 6px;
+}
+
+.indian-corner-card::after {
+    bottom: 10px;
+    right: 10px;
+    border-width: 0 1px 1px 0;
+    border-bottom-right-radius: 6px;
+}
+
+.venue-shortlist-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 4;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(197, 160, 89, 0.45);
+    color: var(--ink-charcoal);
+    border-radius: 50px;
+    padding: 0.42rem 0.85rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    cursor: pointer;
+    transition: var(--transition);
+    min-height: 36px;
+}
+
+.venue-shortlist-btn i {
+    color: var(--gold-dark);
+}
+
+.venue-shortlist-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #ffffff;
+}
+
+.venue-shortlist-btn.active i {
+    color: #ffffff;
+}
+
+/* Desktop/Tablet Floating Shortlist Pill */
+.shortlist-fab {
+    position: fixed;
+    bottom: 28px;
+    left: 28px;
+    z-index: 998;
+    background: var(--wedding-white);
+    color: var(--ink-charcoal);
+    border: 1.5px solid var(--gold);
+    border-radius: 50px;
+    padding: 0.68rem 1.2rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(26, 24, 22, 0.12);
+    transition: var(--transition);
+}
+
+.shortlist-fab:hover {
+    background: var(--gold);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.shortlist-fab-badge {
+    background: var(--gold);
+    color: #ffffff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.shortlist-fab:hover .shortlist-fab-badge {
+    background: var(--ink-charcoal);
+}
+
+/* Logistics & Heritage FAQ Section */
+.faq-section {
+    background: var(--pearl-white);
+    padding: 5.5rem 2rem;
+    border-top: 1px solid rgba(197, 160, 89, 0.18);
+}
+
+.faq-layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.faq-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.faq-filter-btn {
+    background: var(--wedding-white);
+    border: 1px solid rgba(197, 160, 89, 0.3);
+    color: var(--ink-body);
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    min-height: 40px;
+}
+
+.faq-filter-btn.active,
+.faq-filter-btn:hover {
+    background: var(--gold);
+    color: #ffffff;
+    border-color: var(--gold);
+}
+
+.faq-list {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.faq-item {
+    background: var(--wedding-white);
+    border: 1px solid rgba(197, 160, 89, 0.22);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.faq-item.is-hidden {
+    display: none;
+}
+
+.faq-question {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 1.2rem 1.35rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: var(--ink-charcoal);
+}
+
+.faq-question i {
+    color: var(--gold-dark);
+    font-size: 0.85rem;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.faq-item.open .faq-question i {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    display: none;
+    padding: 0 1.35rem 1.25rem;
+    font-size: 0.92rem;
+    line-height: 1.72;
+    color: var(--ink-body);
+    border-top: 1px solid rgba(197, 160, 89, 0.12);
+    padding-top: 0.9rem;
+}
+
+.faq-item.open .faq-answer {
+    display: block;
+}
+
+@media (max-width: 1024px) {
+    .faq-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .shortlist-fab {
+        display: none !important;
+    }
+
+    .faq-section {
+        padding: 4rem 1.25rem;
+    }
+
+    .faq-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 0.35rem;
+    }
+
+    .faq-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .faq-filter-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .mobile-sticky-bar {
+        grid-template-columns: auto auto 1fr 1.15fr;
+        gap: 0.45rem;
+        padding: 0.65rem 0.75rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .sticky-shortlist-btn {
+        height: 46px;
+        border-radius: 50px;
+        border: 1px solid rgba(197, 160, 89, 0.45);
+        background: var(--wedding-white);
+        color: var(--ink-charcoal);
+        padding: 0 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .sticky-shortlist-btn i {
+        color: var(--gold-dark);
+    }
+}
+
 /* Tablet layout (768px - 1024px): clean 2-col USP & 3-col rituals without mobile sticky bar */
 @media (min-width: 768px) and (max-width: 1024px) {
     .usp-track {
