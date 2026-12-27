@@ -62,6 +62,7 @@ html {
     scroll-padding-top: 84px;
     font-size: 16px;
     background-color: var(--pearl-white);
+    -webkit-tap-highlight-color: rgba(197, 160, 89, 0.18);
 }
 
 body {
