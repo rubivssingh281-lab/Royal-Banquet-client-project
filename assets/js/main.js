@@ -612,6 +612,7 @@
             setMenuState(false);
             closeVenueSheet();
             closeLightbox();
+            closeShortlistModal();
         } else if (galleryLightbox && galleryLightbox.classList.contains('active')) {
             if (e.key === 'ArrowLeft') updateLightboxSlide(activeLightboxIdx - 1);
             if (e.key === 'ArrowRight') updateLightboxSlide(activeLightboxIdx + 1);
@@ -1085,6 +1086,151 @@
     if (contactFormEl) {
         contactFormEl.addEventListener('submit', window.handleSubmit);
     }
+
+    // ─── VENUE SHORTLIST MOODBOARD & FAQ ACCORDION ───────────────
+    const shortlistState = new Set();
+    const shortlistBackdrop = document.getElementById('shortlistBackdrop');
+    const shortlistClose = document.getElementById('shortlistClose');
+    const shortlistItemsWrap = document.getElementById('shortlistItemsWrap');
+    const shortlistFab = document.getElementById('shortlistFab');
+    const shortlistFabCount = document.getElementById('shortlistFabCount');
+    const mobileShortlistBtn = document.getElementById('mobileShortlistBtn');
+    const mobileShortlistCount = document.getElementById('mobileShortlistCount');
+    const shortlistInquireBtn = document.getElementById('shortlistInquireBtn');
+    const shortlistClearBtn = document.getElementById('shortlistClearBtn');
+
+    function renderShortlistUI() {
+        const count = shortlistState.size;
+        if (shortlistFabCount) shortlistFabCount.textContent = String(count);
+        if (mobileShortlistCount) mobileShortlistCount.textContent = String(count);
+
+        document.querySelectorAll('.venue-shortlist-btn').forEach(btn => {
+            const slug = btn.getAttribute('data-shortlist-slug') || '';
+            const active = shortlistState.has(slug);
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            const icon = btn.querySelector('i');
+            const label = btn.querySelector('span');
+            if (icon) icon.className = active ? 'fas fa-heart' : 'far fa-heart';
+            if (label) label.textContent = active ? 'Saved' : 'Shortlist';
+        });
+
+        if (shortlistItemsWrap) {
+            if (count === 0) {
+                shortlistItemsWrap.innerHTML = `
+                    <div class="sheet-spec-box">
+                        <span>No venues saved yet</span>
+                        <strong>Tap "Shortlist" on The Royal Palace or The Royal Banquet to compare them here.</strong>
+                    </div>
+                `;
+            } else {
+                shortlistItemsWrap.innerHTML = Array.from(shortlistState).map(slug => {
+                    const spec = venueSpecsCatalog[slug];
+                    if (!spec) return '';
+                    return `
+                        <div class="sheet-spec-box" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                            <div>
+                                <span>${escapeHTML(spec.tag)}</span>
+                                <strong>${escapeHTML(spec.title)} (${escapeHTML(spec.specs[0].value)})</strong>
+                            </div>
+                            <button type="button" class="quick-chip" data-remove-shortlist="${escapeHTML(slug)}" style="min-height:34px;padding:0.25rem 0.7rem;">Remove</button>
+                        </div>
+                    `;
+                }).join('');
+                shortlistItemsWrap.querySelectorAll('[data-remove-shortlist]').forEach(rmBtn => {
+                    rmBtn.addEventListener('click', () => {
+                        shortlistState.delete(rmBtn.getAttribute('data-remove-shortlist') || '');
+                        renderShortlistUI();
+                    });
+                });
+            }
+        }
+    }
+
+    function openShortlistModal() {
+        if (!shortlistBackdrop) return;
+        renderShortlistUI();
+        shortlistBackdrop.removeAttribute('hidden');
+        requestAnimationFrame(() => shortlistBackdrop.classList.add('active'));
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeShortlistModal() {
+        if (!shortlistBackdrop) return;
+        shortlistBackdrop.classList.remove('active');
+        setTimeout(() => {
+            if (!shortlistBackdrop.classList.contains('active')) {
+                shortlistBackdrop.setAttribute('hidden', '');
+            }
+        }, 300);
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.venue-shortlist-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const slug = btn.getAttribute('data-shortlist-slug') || '';
+            if (!Object.prototype.hasOwnProperty.call(venueSpecsCatalog, slug)) return;
+            if (shortlistState.has(slug)) shortlistState.delete(slug);
+            else shortlistState.add(slug);
+            renderShortlistUI();
+        });
+    });
+
+    if (shortlistFab) shortlistFab.addEventListener('click', openShortlistModal);
+    if (mobileShortlistBtn) mobileShortlistBtn.addEventListener('click', openShortlistModal);
+    if (shortlistClose) shortlistClose.addEventListener('click', closeShortlistModal);
+    if (shortlistBackdrop) {
+        shortlistBackdrop.addEventListener('click', (e) => {
+            if (e.target === shortlistBackdrop) closeShortlistModal();
+        });
+    }
+    if (shortlistClearBtn) {
+        shortlistClearBtn.addEventListener('click', () => {
+            shortlistState.clear();
+            renderShortlistUI();
+        });
+    }
+    if (shortlistInquireBtn) {
+        shortlistInquireBtn.addEventListener('click', () => {
+            const msgEl = document.getElementById('inqMessage');
+            if (msgEl && shortlistState.size > 0) {
+                const names = Array.from(shortlistState)
+                    .map(s => venueSpecsCatalog[s] ? venueSpecsCatalog[s].title : '')
+                    .filter(Boolean)
+                    .join(' & ');
+                if (names && !msgEl.value.includes(names)) {
+                    msgEl.value = `Interested in touring: ${names}. ` + msgEl.value;
+                    msgEl.dispatchEvent(new Event('input'));
+                }
+            }
+            closeShortlistModal();
+        });
+    }
+    renderShortlistUI();
+
+    // FAQ Accordion & Category Filtering
+    document.querySelectorAll('#faqList .faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.closest('.faq-item');
+            if (!item) return;
+            const willOpen = !item.classList.contains('open');
+            item.classList.toggle('open', willOpen);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+    });
+
+    document.querySelectorAll('#faqFilters .faq-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const cat = btn.getAttribute('data-faq-cat') || 'all';
+            document.querySelectorAll('#faqFilters .faq-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('#faqList .faq-item').forEach(item => {
+                const itemCat = item.getAttribute('data-faq-cat');
+                item.classList.toggle('is-hidden', cat !== 'all' && itemCat !== cat);
+            });
+        });
+    });
 
     // ─── LIVE BUDGET QUOTE CALCULATOR ──────────
     const quoteDisplay = document.getElementById('liveBudgetQuote');
