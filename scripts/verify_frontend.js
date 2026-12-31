@@ -7,8 +7,8 @@ const cssBundle = fs.readFileSync(path.join(process.cwd(), 'assets/css/bundle.mi
 
 const inlineHandlers = html.match(/\son(?:click|submit|change|input)=/gi) || [];
 const requiredIds = [
-    'navbar', 'hamburger', 'mobileMenu', 'venturesTrack', 'venturesDots',
-    'faqList', 'faqFilters', 'shortlistBackdrop', 'shortlistFab',
+    'navbar', 'hamburger', 'mobileMenu', 'mobileSectionSwitcher', 'venturesTrack', 'venturesDots',
+    'layoutGuide', 'layoutModeTabs', 'faqList', 'faqFilters', 'shortlistBackdrop', 'shortlistFab',
     'mobileShortlistBtn', 'contactForm', 'galleryGrid', 'galleryLightbox'
 ];
 const missingIds = requiredIds.filter(id => !html.includes(`id="${id}"`));
@@ -22,7 +22,8 @@ console.log({
     cssOpenBraces: openBraces,
     cssCloseBraces: closeBraces,
     jsHasShortlist: js.includes('renderShortlistUI'),
-    jsHasFaq: js.includes('faqFilters')
+    jsHasFaq: js.includes('faqFilters'),
+    jsHasLayoutGuide: js.includes('layoutModeTabs')
 });
 
 if (inlineHandlers.length > 0 || missingIds.length > 0 || openBraces === 0 || openBraces !== closeBraces) {
