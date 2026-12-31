@@ -811,6 +811,229 @@
     }
 }
 
+/* 12. Sticky Mobile Section Switcher & Interactive Space Layout Configurator */
+.mobile-section-switcher {
+    display: none;
+}
+
+.layout-guide-card {
+    max-width: 1140px;
+    margin: 2.5rem auto 0;
+    background: var(--wedding-white);
+    border: 1px solid rgba(197, 160, 89, 0.28);
+    border-radius: var(--border-radius-lg);
+    padding: 2.25rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.layout-guide-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2.2rem;
+    align-items: center;
+}
+
+.layout-mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 1.2rem 0 1.4rem;
+}
+
+.layout-mode-btn {
+    background: var(--pearl-white);
+    border: 1px solid rgba(197, 160, 89, 0.34);
+    color: var(--ink-body);
+    padding: 0.55rem 1.05rem;
+    border-radius: 50px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: var(--transition);
+    min-height: 42px;
+}
+
+.layout-mode-btn.active,
+.layout-mode-btn:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(197, 160, 89, 0.24);
+}
+
+.layout-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.2rem;
+}
+
+.layout-metric-box {
+    background: var(--pearl-white);
+    border: 1px solid rgba(197, 160, 89, 0.2);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+}
+
+.layout-metric-box span {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--ink-muted);
+}
+
+.layout-metric-box strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--ink-charcoal);
+    margin-top: 0.15rem;
+}
+
+.layout-blueprint-box {
+    background: linear-gradient(145deg, #fcfbf9 0%, #f6f1e6 100%);
+    border: 1px solid rgba(197, 160, 89, 0.35);
+    border-radius: 16px;
+    padding: 1.4rem;
+    text-align: center;
+}
+
+.layout-blueprint-svg {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    display: block;
+    margin: 0 auto 0.75rem;
+}
+
+.layout-blueprint-caption {
+    font-size: 0.8rem;
+    color: var(--gold-dark);
+    font-weight: 600;
+    letter-spacing: 0.6px;
+}
+
+.contact-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+}
+
+.contact-mini-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.78rem;
+    border-radius: 50px;
+    border: 1px solid rgba(197, 160, 89, 0.35);
+    background: var(--wedding-white);
+    color: var(--ink-charcoal);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--transition);
+    min-height: 34px;
+}
+
+.contact-mini-pill:hover {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+}
+
+@media (max-width: 900px) {
+    .layout-guide-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .mobile-section-switcher {
+        position: fixed;
+        top: 66px;
+        left: 0;
+        right: 0;
+        z-index: 995;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 0.5rem 1rem;
+        background: rgba(252, 251, 249, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(197, 160, 89, 0.22);
+        transform: translateY(-110%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.28s ease, opacity 0.28s ease;
+    }
+
+    .mobile-section-switcher::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-section-switcher.visible {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .switcher-pill {
+        flex-shrink: 0;
+        white-space: nowrap;
+        scroll-snap-align: center;
+        padding: 0.38rem 0.85rem;
+        border-radius: 50px;
+        border: 1px solid rgba(197, 160, 89, 0.28);
+        background: var(--wedding-white);
+        color: var(--ink-body);
+        text-decoration: none;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .switcher-pill.active {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #ffffff;
+    }
+
+    .layout-guide-card {
+        padding: 1.5rem 1.2rem;
+        margin-top: 2rem;
+    }
+
+    .layout-mode-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 0.35rem;
+    }
+
+    .layout-mode-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .layout-mode-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
 /* Tablet layout (768px - 1024px): clean 2-col USP & 3-col rituals without mobile sticky bar */
 @media (min-width: 768px) and (max-width: 1024px) {
     .usp-track {
