@@ -1232,6 +1232,125 @@
         });
     });
 
+    // ─── STICKY MOBILE SECTION SWITCHER, LAYOUT GUIDE & ADDRESS COPY ───────────────
+    const sectionSwitcher = document.getElementById('mobileSectionSwitcher');
+    if (sectionSwitcher) {
+        const switcherPills = Array.from(sectionSwitcher.querySelectorAll('.switcher-pill'));
+        const targetSections = switcherPills
+            .map(pill => document.getElementById(pill.getAttribute('data-section') || ''))
+            .filter(Boolean);
+
+        let lastScrollY = window.scrollY;
+        let switcherTicking = false;
+
+        window.addEventListener('scroll', () => {
+            if (switcherTicking) return;
+            switcherTicking = true;
+            requestAnimationFrame(() => {
+                const currentY = window.scrollY;
+                const pastHero = currentY > 420;
+                const scrollingUp = currentY < lastScrollY;
+                sectionSwitcher.classList.toggle('visible', pastHero && (scrollingUp || currentY < 700));
+                lastScrollY = currentY;
+                switcherTicking = false;
+            });
+        }, { passive: true });
+
+        if (targetSections.length && 'IntersectionObserver' in window) {
+            const secObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const id = entry.target.id;
+                    switcherPills.forEach(p => {
+                        const isActive = p.getAttribute('data-section') === id;
+                        p.classList.toggle('active', isActive);
+                        if (isActive && sectionSwitcher.classList.contains('visible')) {
+                            p.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                        }
+                    });
+                });
+            }, { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 });
+
+            targetSections.forEach(sec => secObserver.observe(sec));
+        }
+    }
+
+    const layoutModes = {
+        mandap: {
+            seated: '450 – 550 Guests',
+            floating: '800 – 1,200 Guests',
+            elder: 'Quiet Tea Lounge + Lift',
+            dining: 'Separate Pure-Veg Wing',
+            summary: 'Central floral mandap with step-free aisle, cushioned front rows for elders, and calm acoustic balance for sacred chants.',
+            bpMain: 'MANDAP & PHERAS',
+            bpDining: 'HEIRLOOM DINING & LIVE COUNTERS',
+            caption: 'Mandap Configuration · 100% Step-Free Flow'
+        },
+        sangeet: {
+            seated: '300 – 450 Guests',
+            floating: '600 – 900 Guests',
+            elder: 'Acoustic Tea Alcove',
+            dining: 'Live Chaat & Mocktail Deck',
+            summary: 'Elevated Sangeet performance stage and central dance floor paired with velvet lounge pods and sound-buffered senior seating.',
+            bpMain: 'STAGE & DANCE COURTYARD',
+            bpDining: 'LIVE CHAAT & BEVERAGE LOUNGE',
+            caption: 'Sangeet & Mehendi · Balanced Acoustics'
+        },
+        reception: {
+            seated: '500 – 650 Guests',
+            floating: '900 – 1,200+ Guests',
+            elder: 'VIP Family Sofa Wing',
+            dining: 'Multi-Cuisine Banquet Hall',
+            summary: 'Grand chandelier throne backdrop with round-table family dining, dessert pavilion, and dedicated valet arrival plaza.',
+            bpMain: 'THRONE STAGE & ROUND TABLES',
+            bpDining: 'GRAND BANQUET & DESSERT WINGS',
+            caption: 'Royal Reception · Full Ballroom Scale'
+        }
+    };
+
+    document.querySelectorAll('#layoutModeTabs .layout-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const modeKey = btn.getAttribute('data-layout-mode') || 'mandap';
+            const spec = Object.prototype.hasOwnProperty.call(layoutModes, modeKey) ? layoutModes[modeKey] : layoutModes.mandap;
+
+            document.querySelectorAll('#layoutModeTabs .layout-mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const seatedEl = document.getElementById('layoutSeatedVal');
+            const floatingEl = document.getElementById('layoutFloatingVal');
+            const elderEl = document.getElementById('layoutElderVal');
+            const diningEl = document.getElementById('layoutDiningVal');
+            const summaryEl = document.getElementById('layoutSummaryText');
+            const bpMainEl = document.getElementById('bpMainLabel');
+            const bpDiningEl = document.getElementById('bpDiningLabel');
+            const bpCapEl = document.getElementById('layoutBlueprintCaption');
+
+            if (seatedEl) seatedEl.textContent = spec.seated;
+            if (floatingEl) floatingEl.textContent = spec.floating;
+            if (elderEl) elderEl.textContent = spec.elder;
+            if (diningEl) diningEl.textContent = spec.dining;
+            if (summaryEl) summaryEl.textContent = spec.summary;
+            if (bpMainEl) bpMainEl.textContent = spec.bpMain;
+            if (bpDiningEl) bpDiningEl.textContent = spec.bpDining;
+            if (bpCapEl) bpCapEl.textContent = spec.caption;
+        });
+    });
+
+    document.querySelectorAll('[data-copy-address]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const address = btn.getAttribute('data-copy-address') || '';
+            if (!address) return;
+            try {
+                await navigator.clipboard.writeText(address);
+                const prevHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+                setTimeout(() => { btn.innerHTML = prevHTML; }, 2200);
+            } catch (_) {
+                // Clipboard unavailable in insecure context
+            }
+        });
+    });
+
     // ─── LIVE BUDGET QUOTE CALCULATOR ──────────
     const quoteDisplay = document.getElementById('liveBudgetQuote');
     const celebrationSelect = document.getElementById('inqCelebrationType');
