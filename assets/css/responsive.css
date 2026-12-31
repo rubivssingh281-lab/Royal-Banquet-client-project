@@ -148,8 +148,16 @@
     }
 
     .section-header p.section-intro {
+        font-size: 1rem;
+        line-height: 1.78;
+    }
+
+    .about-text p,
+    .family-card p,
+    .service-card p,
+    .faq-answer {
         font-size: 0.96rem;
-        line-height: 1.72;
+        line-height: 1.75;
     }
 
     .about-grid,
